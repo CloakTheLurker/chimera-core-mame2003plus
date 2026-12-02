@@ -137,6 +137,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   miniBox host library as well as the current one, with the same digest.
 - Chimera CSX 1.6.0's engine opened a project of the synthetic set and ran
   120 frames through the package, recording them.
+- Chimera upstream's engine (the `nightly-2026-11-23` build) opened the same
+  project and ran 60 frames through the same package.
 - Chimera's package contract tests against the package: 26 passed, 0 failed
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is 10,030,884 bytes, one deterministic zip.

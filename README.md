@@ -61,7 +61,9 @@ upstream and for Chimera CSX 1.6.0.
 The guest is one `core.wbx` at guest ABI 1, the ABI both frontends run. It was
 run through Chimera CSX 1.6.0's own sandbox host as well as miniBox's current
 one, with the same frame digests; the newer host is the more forgiving of the
-two, so the older one is the test that matters.
+two, so the older one is the test that matters. The same package also ran
+through Chimera upstream's `nightly-2026-11-23` engine, from a project of the
+synthetic set.
 
 ## Building and testing
 
