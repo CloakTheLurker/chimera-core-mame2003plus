@@ -121,7 +121,7 @@ def config(buttons, axes):
         "romFile": "game",
         "deterministic": True,
         "suggestSettings": True,
-        "memoryLayoutMiB": [1024, 8, 16, 64, 1024],
+        "memoryLayoutMiB": [1024, 8, 64, 64, 1024],
         "_memoryLayoutMiB_note": "sbrk, sealed, invisible, plain, mmap. This is room, not use: memory is taken as a machine touches it. MAME 2003-Plus holds a game's ROMs in memory whole; a small board's savestate is a few megabytes.",
         "video": {
             "width": 2048,

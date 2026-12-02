@@ -71,7 +71,7 @@ case "$flavor" in
 			exit 1
 		}
 		gccver="$(gcc -dumpfullversion)"
-		guestflags="-specs=$sr/lib/musl-gcc.specs -fvisibility=hidden -mcmodel=large -mstack-protector-guard=global -fno-stack-protector -fno-pic -fno-pie -fcf-protection=none"
+		guestflags="-specs=$sr/lib/musl-gcc.specs -I$here/guest-shim -fvisibility=hidden -mcmodel=large -mstack-protector-guard=global -fno-stack-protector -fno-pic -fno-pie -fcf-protection=none"
 		cc="$build/cc"
 		;;
 esac

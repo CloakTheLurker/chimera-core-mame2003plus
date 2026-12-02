@@ -1,21 +1,24 @@
 From: Chimera <chimera@example.invalid>
-Subject: the root folder is one slash
+Subject: the sandbox root is joined without a dot or a second slash
 
-A project mounts its files at the sandbox root by name, and a bare rom is
-mounted under "/name". MAME 2003-Plus works out its content folder from the
-rom's path, which is "/" for a bare rom, and then joins the folder and the
-file name with a separator of its own: "//name". The sandbox's flat file
-system has no "//name", so a game opened without a project could not find
-its own set. This joins the root with a single separator.
+A project mounts its files at the sandbox root by name. MAME 2003-Plus works
+out its content folder from the rom's path: a bare name gives ".", a bare rom
+mounted at "/name" gives "/". It then joins the folder and the file name with
+a separator of its own, making "./name" or "//name". The sandbox's flat file
+system knows neither, so a game could not find its own set. A "." or "/"
+folder is joined with the file name as it is.
 --- a/src/fileio.c
 +++ b/src/fileio.c
-@@ -270,7 +270,12 @@
+@@ -270,7 +270,15 @@
     char currDir[PATH_MAX_LENGTH];
  
     osd_get_path(pathtype, currDir);
 -   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
 +#ifdef CHIMERA_CORE
-+   if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
++   if (currDir[0] == '.' && (currDir[1] == '\0' ||
++         (currDir[1] == PATH_DEFAULT_SLASH_C() && currDir[2] == '\0')))
++      snprintf(buffer, PATH_MAX_LENGTH, "%s", filename);
++   else if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
 +      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), filename);
 +   else
 +#endif
@@ -23,13 +26,16 @@ its own set. This joins the root with a single separator.
  
     log_cb(RETRO_LOG_DEBUG, LOGPRE "(osd_get_path_info) buffer=  %s\n", buffer);
  
-@@ -295,7 +300,12 @@
+@@ -295,7 +303,15 @@
     FILE* out;
  
     osd_get_path(pathtype, currDir);
 -   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
 +#ifdef CHIMERA_CORE
-+   if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
++   if (currDir[0] == '.' && (currDir[1] == '\0' ||
++         (currDir[1] == PATH_DEFAULT_SLASH_C() && currDir[2] == '\0')))
++      snprintf(buffer, PATH_MAX_LENGTH, "%s", filename);
++   else if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
 +      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), filename);
 +   else
 +#endif

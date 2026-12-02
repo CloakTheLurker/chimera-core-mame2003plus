@@ -26,7 +26,7 @@ done
 
 if [ -z "$outdir" ]; then
 	if [ -z "$chimera_root" ]; then
-		for candidate in "$root/../chimera" "$root/../chimera-csx" "$root/../chimera-release-1.6.0" "$HOME/chimera"; do
+		for candidate in "$root/../../chimera" "$root/../../chimera-csx" "$root/../../chimera-release-1.6.0" "$root/../chimera" "$root/../chimera-csx" "$HOME/chimera"; do
 			[ -d "$candidate" ] && { chimera_root="$candidate"; break; }
 		done
 	fi

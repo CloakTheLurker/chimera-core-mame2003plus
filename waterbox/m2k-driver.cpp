@@ -47,6 +47,7 @@ extern "C" void retro_describe_controls(void);
 extern "C" const struct GameDriver *game_driver;
 extern "C" int retro_running;
 extern "C" struct osd_create_params video_config;
+extern "C" unsigned vis_width, vis_height;
 
 namespace {
 
@@ -656,8 +657,18 @@ int m2k_init(void)
 	s_geometry = av.geometry;
 	s_fps = av.timing.fps;
 	s_sampleRate = av.timing.sample_rate;
+	/* the machine has a picture before it has drawn one; the first frame
+	 * replaces this with what the core hands over */
+	s_videoW = vis_width ? vis_width : unsigned(av.geometry.base_width);
+	s_videoH = vis_height ? vis_height : unsigned(av.geometry.base_height);
 
 	ComputeActive();
+
+	/* the picture and the sound are output only: invisible, taken now
+	 * (during Init, never later), and in no savestate */
+	if (!s_video) s_video = (uint32_t *)alloc_invisible(sizeof(uint32_t) * kMaxSide * kMaxSide);
+	if (!s_audio) s_audio = (int16_t *)alloc_invisible(sizeof(int16_t) * 2 * kMaxSamples);
+
 	s_inited = true;
 	return 1;
 }

@@ -104,9 +104,16 @@ json.dump({}, open(sys.argv[1] + "/settings", "w"))
 PY
 
 frames=300
+
+# the miniBox host prints its heap lines to stdout; they are not the machine
+filter_host() {
+	grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy' "$1" > "$1.clean" || true
+	mv "$1.clean" "$1"
+}
 opts="--frames $frames --report 30 --exercise"
 "$native" "$content" $opts > "$work/native.txt" 2> "$work/native.err"
 "$runwbx" "$wbx" "$content" $opts > "$work/wbx.txt" 2> "$work/wbx.err"
+filter_host "$work/wbx.txt"
 if diff -u "$work/native.txt" "$work/wbx.txt" > "$work/diff.txt"; then
 	ok "the native reference and the sandbox agree, frame by frame ($frames frames)"
 else
@@ -124,12 +131,14 @@ fi
 
 # ---- savestates: rerecord and session --------------------------------------
 "$runwbx" "$wbx" "$content" $opts --rerecord > "$work/wbx-rerecord.txt" 2> "$work/wbx-rerecord.err"
+filter_host "$work/wbx-rerecord.txt"
 if diff -u "$work/wbx.txt" "$work/wbx-rerecord.txt" > "$work/diff-rerecord.txt"; then
 	ok "save and load around every frame land where the straight run did"
 else
 	bad "save and load around every frame land where the straight run did" "$work/diff-rerecord.txt"
 fi
 "$runwbx" "$wbx" "$content" $opts --session > "$work/wbx-session.txt" 2> "$work/wbx-session.err"
+filter_host "$work/wbx-session.txt"
 if diff -u "$work/wbx.txt" "$work/wbx-session.txt" > "$work/diff-session.txt"; then
 	ok "a state carried into a new sandbox lands where the straight run did"
 else
@@ -170,7 +179,7 @@ fi
 # ---- Chimera's own contract tests, where the engine is built ---------------
 chimera="${CHIMERA_ROOT:-}"
 if [ -z "$chimera" ]; then
-	for candidate in "$root/../chimera-csx" "$root/../chimera"; do
+	for candidate in "$root/../../chimera-csx" "$root/../../chimera" "$root/../chimera-csx" "$root/../chimera"; do
 		[ -d "$candidate/build/dll" ] && { chimera="$candidate"; break; }
 	done
 fi

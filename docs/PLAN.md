@@ -117,17 +117,25 @@ covers them.
 
 ## Measured
 
-Filled in by the test script. The numbers below are from the machine this was
-written on.
+On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
 
-- MAME 2003-Plus at `86b12a8` (2026-12-02) builds with gcc 14 and with
-  miniBox's musl toolchain; the guest is sandbox-clean (`check-wbx.sh`).
+- MAME 2003-Plus at `86b12a8` (2026-12-02) builds with gcc and with miniBox's
+  musl toolchain. A build from nothing is about five minutes each; the guest
+  is sandbox-clean (`check-wbx.sh`).
+- The archive is 69,202,196 bytes natively and 66,809,652 bytes for the guest.
+  `core.wbx` is 39,865,824 bytes (38.0 MiB); the native runner is 37,403,104
+  bytes.
 - The panel is 128 buttons and 64 axes: eight players of sixteen buttons and
   eight axes each.
-- The synthetic Pac-Man set runs 300 frames in both flavors with identical
-  RAM, picture and audio digests; save-and-load around every frame and a state
-  reopened in a new sandbox land where the straight run did.
-- The package is one deterministic zip.
+- The synthetic Pac-Man set (`puckman`, 224x288 upright) runs 300 frames in
+  both flavors with identical lines: RAM `72766b26ac5ddc9e`, picture
+  `39044dbf13172c43`, 792 stereo sample frames at `f381f7187e915803`. The
+  whole machine's state is 1,864,876 bytes.
+- Save-and-load around every frame gives the same 300 frames, and a state
+  carried into a new sandbox at frame 150 lands where the straight run did.
+- The same `core.wbx` (guest ABI 1) runs under Chimera CSX 1.6.0's own
+  miniBox host library as well as the current one, with the same digest.
+- The package is 10,030,868 bytes, one deterministic zip.
 
 ## Not done
 
