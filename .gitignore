@@ -1,4 +1,5 @@
 build/
+dist/
 waterbox/bin/
 tests/roms-local/
 tests/work/
