@@ -129,6 +129,62 @@ else
 	note "a real game read its controls: the synthetic set runs garbage, so it cannot"
 fi
 
+# ---- real games, where the local folder has them --------------------------
+real="$root/tests/roms-local"
+if [ -d "$real" ] && [ -n "$(ls "$real"/*.zip 2>/dev/null)" ]; then
+	rooms="$work/real"
+	rm -rf "$rooms"
+	mkdir -p "$rooms"
+	cp "$real"/*.zip "$rooms/" 2>/dev/null || true
+	for d in "$real"/*/; do
+		[ -d "$d" ] && cp "$d"/*.chd "$rooms/" 2>/dev/null || true
+	done
+	games="pacman puckman cclimber centiped commando outrun nemesis 1941 nbajam biofreak"
+	ran=0
+	for g in $games; do
+		[ -f "$rooms/$g.zip" ] || { note "real game $g: not in tests/roms-local"; continue; }
+		python3 - "$rooms" "$g.zip" <<'PY'
+import json, sys
+json.dump({"game": [sys.argv[2]]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		nout=$(timeout 180 "$native" "$rooms" --frames 120 --report 120 --exercise 2>/dev/null)
+		wout=$(timeout 180 "$runwbx" "$wbx" "$rooms" --frames 120 --report 120 --exercise 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if [ -z "$nout" ] || [ -z "$wout" ]; then
+			bad "real game $g: it did not load"
+		elif [ "$nout" = "$wout" ]; then
+			ok "real game $g: native and sandbox agree"
+			ran=$((ran + 1))
+		else
+			bad "real game $g: native and sandbox differ"
+		fi
+	done
+	[ "$ran" -gt 0 ] && ok "real games ran: $ran"
+	# a dip switch is part of the machine: changing it changes the run, and
+	# the sandbox follows the same change
+	if [ -f "$rooms/pacman.zip" ]; then
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"game": ["pacman.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		d0=$(timeout 180 "$native" "$rooms" --frames 300 --report 300 --exercise 2>/dev/null)
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"dip.Cabinet": "Cocktail", "dip.Lives": "5"}, open(sys.argv[1] + "/settings", "w"))
+PY
+		d1=$(timeout 180 "$native" "$rooms" --frames 300 --report 300 --exercise 2>/dev/null)
+		d2=$(timeout 180 "$runwbx" "$wbx" "$rooms" --frames 300 --report 300 --exercise 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if [ -n "$d1" ] && [ "$d1" = "$d2" ] && [ "$d0" != "$d1" ]; then
+			ok "a dip switch changes the machine, and the sandbox follows"
+		else
+			bad "a dip switch changes the machine, and the sandbox follows"
+		fi
+	fi
+else
+	note "real games: tests/roms-local has no rom sets"
+fi
+
 # ---- savestates: rerecord and session --------------------------------------
 "$runwbx" "$wbx" "$content" $opts --rerecord > "$work/wbx-rerecord.txt" 2> "$work/wbx-rerecord.err"
 filter_host "$work/wbx-rerecord.txt"
@@ -184,7 +240,8 @@ if [ -z "$chimera" ]; then
 	done
 fi
 if [ -n "$chimera" ] && [ -f "$chimera/build/tests/Chimera.Tests.Client.Common.exe" ] && command -v mono >/dev/null; then
-	if CHIMERA_CORES_DIR="$work/cores" LD_LIBRARY_PATH="$chimera/build/dll:$chimera/build" \
+	mkdir -p "$work/tmp"
+	if TMPDIR="$work/tmp" CHIMERA_CORES_DIR="$work/cores" LD_LIBRARY_PATH="$chimera/build/dll:$chimera/build" \
 		mono "$chimera/build/tests/Chimera.Tests.Client.Common.exe" \
 		--filter "FullyQualifiedName~InstalledCorePackagesTests|FullyQualifiedName~MnemonicUniquenessTests" \
 		> "$work/contract.txt" 2>&1; then

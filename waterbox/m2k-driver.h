@@ -19,6 +19,12 @@ const char *m2k_error(void);
 /* what the New Project window is told before a machine is built */
 const char *m2k_suggest(void);
 
+/* the game's own switches, as Chimera setting declarations (GetGameSettings) */
+const char *m2k_game_settings(void);
+
+/* a line per switch, for the test harness: key, chosen value, options */
+const char *m2k_describe_dips(void);
+
 /* a frame: one turn of the machine's own loop */
 void m2k_frame(void);
 

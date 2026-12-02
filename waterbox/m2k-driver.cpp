@@ -24,6 +24,7 @@
 #include <vector>
 
 #include <emulibc.h>
+#include <waterbox_settings.h>
 #include <waterbox_slots.h>
 
 #include <libretro.h>
@@ -591,7 +592,149 @@ void ComputeActive()
 
 /* ---- the guest ABI's driver ---------------------------------------------- */
 
+// ---- per-game switches ----------------------------------------------------
+//
+// MAME declares a machine's dip switches in its input-port table: a name
+// entry (mask, default value, label) followed by one entry per setting (the
+// value, its label). The running machine copies that table; the value of a
+// switch is the name entry's default_value, which every frame's input build
+// reads. So a project's choice is applied by writing that field before the
+// first frame, and no game code changes.
+
+namespace {
+
+struct DipSwitch
+{
+	std::string key;                     // "dip.<MAME's name>"
+	std::string name;                    // MAME's name, as the driver prints it
+	std::vector<std::string> labels;
+	std::vector<uint16_t> values;
+	int chosen;
+};
+
+std::vector<DipSwitch> s_dips;
+std::string s_gameSettings = "[]";
+std::string s_dipDescription;
+
+std::string JsonQuoted(const std::string &s)
+{
+	std::string out = "\"";
+	for (unsigned char ch : s)
+	{
+		if (ch == '"' || ch == '\\') { out += '\\'; out += char(ch); }
+		else if (ch == '\n') out += "\\n";
+		else if (ch < 0x20) { char u[8]; snprintf(u, sizeof u, "\\u%04x", ch); out += u; }
+		else out += char(ch);
+	}
+	return out + "\"";
+}
+
+bool IsDipName(const InputPortTiny *in)
+{
+	return (in->type & ~IPF_MASK) == IPT_DIPSWITCH_NAME && in->name
+		&& !(in->type & (IPF_UNUSED | IPF_CHEAT));
+}
+
+bool IsDipName(const InputPort *in)
+{
+	return (in->type & ~IPF_MASK) == IPT_DIPSWITCH_NAME && in->name
+		&& !(in->type & (IPF_UNUSED | IPF_CHEAT));
+}
+
+void BuildGameSettings()
+{
+	s_gameSettings = "[";
+	for (size_t i = 0; i < s_dips.size(); i++)
+	{
+		const DipSwitch &sw = s_dips[i];
+		s_gameSettings += i ? "," : "";
+		s_gameSettings += "{\"name\":" + JsonQuoted(sw.key) + ",\"display\":" + JsonQuoted(sw.name)
+			+ ",\"type\":\"enum\",\"options\":[";
+		for (size_t j = 0; j < sw.labels.size(); j++)
+			s_gameSettings += (j ? "," : "") + JsonQuoted(sw.labels[j]);
+		s_gameSettings += "],\"default\":" + JsonQuoted(sw.labels[sw.chosen])
+			+ ",\"description\":" + JsonQuoted(std::string("game_setting.dip") + "\x1f" + sw.name) + "}";
+	}
+	s_gameSettings += "]";
+
+	s_dipDescription.clear();
+	for (const DipSwitch &sw : s_dips)
+	{
+		s_dipDescription += sw.key + "=" + sw.labels[sw.chosen] + "\t";
+		for (size_t j = 0; j < sw.labels.size(); j++)
+			s_dipDescription += (j ? "|" : "") + sw.labels[j];
+		s_dipDescription += "\n";
+	}
+}
+
+/* The game's dip switches from its driver table. Called before a machine
+ * exists (the wizard) and again at Init, so the two answers are one. */
+void BuildDips(const struct GameDriver *driver)
+{
+	s_dips.clear();
+	if (!driver || !driver->input_ports) { BuildGameSettings(); return; }
+	for (const InputPortTiny *in = driver->input_ports; (in->type & ~IPF_MASK) != IPT_END; in++)
+	{
+		if (!IsDipName(in)) continue;
+		DipSwitch sw;
+		sw.name = in->name;
+		sw.key = "dip." + sw.name;
+		/* two switches of one machine with one name would share a key; a
+		 * machine has never done that, but a key must still be one */
+		for (int n = 2; ; n++)
+		{
+			bool used = false;
+			for (const DipSwitch &other : s_dips) used = used || other.key == sw.key;
+			if (!used) break;
+			sw.key = "dip." + sw.name + " #" + std::to_string(n);
+		}
+		const uint16_t current = uint16_t(in->default_value & in->mask);
+		for (const InputPortTiny *setting = in + 1; (setting->type & ~IPF_MASK) == IPT_DIPSWITCH_SETTING; setting++)
+		{
+			sw.labels.push_back(setting->name ? setting->name : "");
+			sw.values.push_back(uint16_t(setting->default_value & in->mask));
+		}
+		if (sw.labels.empty()) continue;
+		sw.chosen = 0;
+		for (size_t i = 0; i < sw.values.size(); i++)
+			if (sw.values[i] == current) { sw.chosen = int(i); break; }
+		s_dips.push_back(sw);
+	}
+	BuildGameSettings();
+}
+
+/* The project's chosen values, written into the running machine before its
+ * first frame. Returns false, with the reason, for a value the switch has
+ * no setting for. */
+bool ApplyDips()
+{
+	if (!Machine) return true;
+	InputPort *in = Machine->input_ports;
+	int index = 0;
+	for (; in->type != IPT_END; in++)
+	{
+		if (!IsDipName(in)) continue;
+		if (index >= int(s_dips.size())) break;
+		const DipSwitch &sw = s_dips[index++];
+		char value[512];
+		if (wbx_setting_str(sw.key.c_str(), value, sizeof value) < 0) continue;
+		int chosen = -1;
+		for (size_t i = 0; i < sw.labels.size(); i++)
+			if (sw.labels[i] == value) { chosen = int(i); break; }
+		if (chosen < 0)
+		{
+			s_error = std::string("error.bad_setting") + "\x1f" + sw.key + "\x1f" + value;
+			return false;
+		}
+		in->default_value = UINT16(sw.values[chosen] & in->mask);
+	}
+	return true;
+}
+
+} // namespace
+
 extern "C" int m2k_input_read_flag;
+
 
 int m2k_init(void)
 {
@@ -610,11 +753,16 @@ int m2k_init(void)
 
 	/* the driver has to be known before a machine exists, so a misspelt name
 	 * is refused here rather than by the emulator's own startup text */
-	if (FindDriver(game) == nullptr)
+	const struct GameDriver *driver = FindDriver(game);
+	if (driver == nullptr)
 	{
 		s_error = "note.no_machine";
 		return 0;
 	}
+	/* the game's own switches, from the driver table. The running machine's
+	 * copy is written below, after the machine is built and before its first
+	 * frame. */
+	BuildDips(driver);
 
 	retro_set_environment(Env);
 	retro_set_video_refresh(VideoRefresh);
@@ -636,6 +784,13 @@ int m2k_init(void)
 		/* MAME's own words: a file it could not find, a machine it could not
 		 * build. The message a person reads is that text. */
 		s_error = s_log.empty() ? std::string("error.load_failed") : s_log;
+		return 0;
+	}
+
+	/* the project's dip switches, before anything runs */
+	if (!ApplyDips())
+	{
+		retro_unload_game();
 		return 0;
 	}
 
@@ -669,6 +824,9 @@ int m2k_init(void)
 
 const char *m2k_error(void) { return s_error.c_str(); }
 
+const char *m2k_game_settings(void) { return s_gameSettings.c_str(); }
+const char *m2k_describe_dips(void) { return s_dipDescription.c_str(); }
+
 const char *m2k_suggest(void)
 {
 	static std::string note;
@@ -690,8 +848,9 @@ const char *m2k_suggest(void)
 		else if ((unsigned char)c < 0x20) escaped += ' ';
 		else escaped += c;
 	}
+	BuildDips(d);
 	static std::string answer;
-	answer = "{\"values\":{},\"note\":\"" + escaped + "\"}";
+	answer = "{\"values\":{},\"note\":\"" + escaped + "\",\"settings\":" + s_gameSettings + "}";
 	return answer.c_str();
 }
 

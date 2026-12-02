@@ -60,6 +60,7 @@ static ptrfn g_GetLoadError;
 static setfn g_SetButton;
 static intfn_i g_IsButtonActive;
 static ptrfn_i g_GetButtonName;
+static ptrfn g_DescribeDips;
 static intfn g_GetButtonCount;
 static intfn g_InputWasRead;
 static intfn_i g_IsAxisActive;
@@ -100,6 +101,7 @@ static int core_init_done(void) { return 1; } /* boot happens before Seal, not i
 static const char *core_load_error(void) { return (const char *)g_GetLoadError(); }
 static int core_button_count(void) { return g_GetButtonCount(); }
 static int core_input_was_read(void) { return g_InputWasRead(); }
+static const char *core_describe(void) { return (const char *)g_DescribeDips(); }
 static int core_axis_count(void) { return g_GetAxisCount(); }
 static int core_axis_active(int32_t i) { return g_IsAxisActive(i); }
 static void core_set_axis(int32_t i, int32_t v) { g_SetAxis(i, v); }
@@ -215,6 +217,7 @@ static void resolve_exports(void)
 	g_SetButton = (setfn)proc(g_host, "SetButton");
 	g_IsButtonActive = (intfn_i)proc(g_host, "IsButtonActive");
 	g_GetButtonName = (ptrfn_i)proc(g_host, "GetButtonName");
+	g_DescribeDips = (ptrfn)proc(g_host, "DescribeDips");
 	g_GetButtonCount = (intfn)proc(g_host, "GetButtonCount");
 	g_InputWasRead = (intfn)proc(g_host, "InputWasRead");
 	g_IsAxisActive = (intfn_i)proc(g_host, "IsAxisActive");
@@ -276,7 +279,7 @@ int main(int argc, char **argv)
 		.button_count = core_button_count,
 		.button_active = core_button_active,
 		.button_name = core_button_name,
-		.describe = NULL,
+		.describe = core_describe,
 		.describe_axes = NULL,
 		.frame = core_frame,
 		.input_was_read = core_input_was_read,

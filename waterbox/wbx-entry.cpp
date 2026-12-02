@@ -25,12 +25,7 @@ ECL_EXPORT const char *GetLoadError(void) { return m2k_error(); }
  * for the new-project wizard (engine.h, ce_suggest_settings). */
 ECL_EXPORT const char *SuggestSettings(void) { return m2k_suggest(); }
 
-ECL_EXPORT const char *GetGameSettings(void)
-{
-	/* MAME 2003-Plus's per-game switches are its own core options, not a
-	 * declaration this core can carry: an empty list is the honest answer. */
-	return "[]";
-}
+ECL_EXPORT const char *GetGameSettings(void) { return m2k_game_settings(); }
 
 ECL_EXPORT int Init(void) { return m2k_init(); }
 
@@ -50,6 +45,9 @@ ECL_EXPORT const char *GetAxisLabel(int32_t index) { return m2k_axis_label(index
 
 ECL_EXPORT int InputWasRead(void) { return m2k_input_was_read(); }
 ECL_EXPORT void SetRenderingEnabled(int) {}
+
+/* for the test harness, not a tool Chimera offers */
+ECL_EXPORT const char *DescribeDips(void) { return m2k_describe_dips(); }
 
 ECL_EXPORT uint32_t *GetVideoBgra(void)
 {

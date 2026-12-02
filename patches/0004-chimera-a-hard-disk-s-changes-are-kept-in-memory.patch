@@ -1,0 +1,70 @@
+From: Chimera <chimera@example.invalid>
+Subject: a hard disk's changes are kept in memory
+
+A game with a hard disk writes its changes to a differencing file beside the
+image. The sandbox has files, not folders, and no writable file; MAME's own
+differencing image is a file it can read and seek, so this gives it one in
+memory. What the game writes is then part of the whole machine's savestate,
+exactly as an EEPROM is, and the CHD itself is never changed.
+--- a/src/fileio.c
++++ b/src/fileio.c
+@@ -49,6 +49,7 @@
+ 	UINT8 *data;
+ 	UINT64 offset;
+ 	UINT64 length;
++	UINT64 capacity;	/* RAM_FILE: bytes allocated for data */
+ 	UINT8 eof;
+ 	UINT8 type;
+ 	char hash[HASH_BUF_SIZE];
+@@ -504,6 +505,32 @@
+ 	{
+ 		case PLAIN_FILE:
+ 			return fwrite(buffer, 1, length, file->file);
++
++#ifdef CHIMERA_CORE
++		case RAM_FILE:
++		{
++			/* a differencing disk image lives in memory: the sandbox has no
++			 * writable folder, and what the machine writes belongs to its
++			 * savestate */
++			UINT64 need = file->offset + length;
++			if (need > file->capacity)
++			{
++				UINT64 cap = file->capacity ? file->capacity : 4096;
++				UINT8 *grown;
++				while (cap < need) cap *= 2;
++				grown = (UINT8 *)realloc(file->data, (size_t)cap);
++				if (!grown) return 0;
++				if (file->offset > file->length)
++					memset(grown + file->length, 0, (size_t)(file->offset - file->length));
++				file->data = grown;
++				file->capacity = cap;
++			}
++			memcpy(file->data + file->offset, buffer, length);
++			file->offset += length;
++			if (file->offset > file->length) file->length = file->offset;
++			return length;
++		}
++#endif
+ 	}
+ 
+ 	return 0;
+@@ -958,6 +985,18 @@
+ 	/* reset the file handle */
+ 	memset(&file, 0, sizeof(file));
+ 
++#ifdef CHIMERA_CORE
++	/* a game's hard-disk changes are kept in memory, as MAME's own
++	 * differencing image; the sandbox has no writable folder */
++	if (pathtype == FILETYPE_IMAGE_DIFF && (flags & FILEFLAG_OPENWRITE))
++	{
++		newfile = (mame_file *)calloc(1, sizeof(mame_file));
++		if (!newfile) return NULL;
++		newfile->type = RAM_FILE;
++		return newfile;
++	}
++#endif
++
+ 	/* check for incompatible flags */
+ 	if ((flags & FILEFLAG_OPENWRITE) && (flags & FILEFLAG_HASH))
+ 		fprintf(stderr, "Can't use HASH option with WRITE option in generic_fopen!\n");

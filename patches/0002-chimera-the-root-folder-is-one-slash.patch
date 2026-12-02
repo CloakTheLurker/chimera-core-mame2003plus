@@ -1,45 +1,57 @@
 From: Chimera <chimera@example.invalid>
-Subject: the sandbox root is joined without a dot or a second slash
+Subject: the sandbox root is flat: fetch a file by its name
 
 A project mounts its files at the sandbox root by name. MAME 2003-Plus works
 out its content folder from the rom's path: a bare name gives ".", a bare rom
 mounted at "/name" gives "/". It then joins the folder and the file name with
-a separator of its own, making "./name" or "//name". The sandbox's flat file
-system knows neither, so a game could not find its own set. A "." or "/"
-folder is joined with the file name as it is.
+a separator of its own, making "./name" or "//name", and a disc it asks for
+inside a folder named after the game (biofreak/biofreak.chd) keeps that
+folder. The sandbox's flat file system knows none of those spellings. A "."
+or "/" folder is joined with the file's own name, and any folder in the file
+name is dropped if it cannot be opened.
 --- a/src/fileio.c
 +++ b/src/fileio.c
-@@ -270,7 +270,15 @@
+@@ -268,8 +268,21 @@
+ {
+    char buffer[PATH_MAX_LENGTH];
     char currDir[PATH_MAX_LENGTH];
++#ifdef CHIMERA_CORE
++   const char *leaf, *slash;
++#endif
  
     osd_get_path(pathtype, currDir);
--   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
 +#ifdef CHIMERA_CORE
++   leaf = slash = strrchr(filename, PATH_DEFAULT_SLASH_C());
++   leaf = (slash && slash[1]) ? slash + 1 : filename;
 +   if (currDir[0] == '.' && (currDir[1] == '\0' ||
 +         (currDir[1] == PATH_DEFAULT_SLASH_C() && currDir[2] == '\0')))
-+      snprintf(buffer, PATH_MAX_LENGTH, "%s", filename);
++      snprintf(buffer, PATH_MAX_LENGTH, "%s", leaf);
 +   else if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
-+      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), filename);
++      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), leaf);
 +   else
 +#endif
-+   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
+    snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
  
     log_cb(RETRO_LOG_DEBUG, LOGPRE "(osd_get_path_info) buffer=  %s\n", buffer);
- 
-@@ -295,7 +303,15 @@
+@@ -293,8 +306,21 @@
+    char buffer[PATH_MAX_LENGTH]= {0};
+    char currDir[PATH_MAX_LENGTH]= {0};
     FILE* out;
++#ifdef CHIMERA_CORE
++   const char *leaf, *slash;
++#endif
  
     osd_get_path(pathtype, currDir);
--   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
 +#ifdef CHIMERA_CORE
++   leaf = slash = strrchr(filename, PATH_DEFAULT_SLASH_C());
++   leaf = (slash && slash[1]) ? slash + 1 : filename;
 +   if (currDir[0] == '.' && (currDir[1] == '\0' ||
 +         (currDir[1] == PATH_DEFAULT_SLASH_C() && currDir[2] == '\0')))
-+      snprintf(buffer, PATH_MAX_LENGTH, "%s", filename);
++      snprintf(buffer, PATH_MAX_LENGTH, "%s", leaf);
 +   else if (currDir[0] == PATH_DEFAULT_SLASH_C() && currDir[1] == '\0')
-+      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), filename);
++      snprintf(buffer, PATH_MAX_LENGTH, "%c%s", PATH_DEFAULT_SLASH_C(), leaf);
 +   else
 +#endif
-+   snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
+    snprintf(buffer, PATH_MAX_LENGTH, "%s%c%s", currDir, PATH_DEFAULT_SLASH_C(), filename);
  
     out = fopen(buffer, mode);
-    if (out)  log_cb(RETRO_LOG_DEBUG, LOGPRE "(osd_fopen) opened the file:  %s\n", buffer);

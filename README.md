@@ -20,6 +20,9 @@ frame is one turn of MAME 2003-Plus's own machine loop.
   (`neogeo.zip`), its parent's set if it is a clone, and the sets of the
   devices its board has. Put them in the project's second file slot; each is
   mounted under its own file name and found by name.
+- **Disc images** (`.chd`) for a game with a hard disk, a CD or a laserdisc.
+  What the game writes to the disc is kept in memory and is part of a
+  savestate; the image itself is never changed.
 - **Save data**: this core keeps the machine's memory in a Chimera savestate;
   it does not export NVRAM files yet.
 
@@ -37,20 +40,30 @@ coin slot, and `P1 Start` is the start button.
 
 ## Settings
 
-MAME 2003-Plus's own options are pinned by the core for a reproducible run:
+When the game is chosen, the settings page shows each **dip switch** of its
+board under MAME's own name (`dip.Cabinet`, `dip.Lives`, ...), at MAME's
+default. A switch is part of the machine: a movie needs the same value to
+play back. The choice is written into the running machine before its first
+frame.
+
+MAME 2003-Plus's other options are pinned by the core for a reproducible run:
 no frameskip, no recompiler, no threads, 48 kHz stereo, the X-Y device the
 game's controls call for, and no file written. The startup information
 screens are **not** skipped: MAME 2003-Plus's licence forbids removing them,
 so a run begins with the emulator's own copyright screen for a few seconds.
 
-MAME 2003-Plus does not expose its games' dip switches through the libretro
-interface, so this core has no per-game switches. A game plays at MAME's
-defaults.
-
 ## Memory
 
 Each memory region of the machine is a Chimera memory domain under MAME's own
 name (`maincpu`, `gfx1`, `sound1`, ...). RAM Search covers them.
+
+## Save data
+
+What a device keeps with the power off (an EEPROM, a battery-backed RAM) lives
+in the machine's memory and is part of a savestate. A hard disk's changes are
+kept in memory too, as MAME's own differencing image, so they are part of a
+savestate and the CHD is never changed. This core does not yet export NVRAM
+as separate files.
 
 ## Using it in Chimera
 

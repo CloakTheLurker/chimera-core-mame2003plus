@@ -1,10 +1,14 @@
 {
 	"texts": {
+		"error.bad_setting": "The setting %1 has no value \"%2\" for this game.",
 		"error.load_failed": "MAME 2003-Plus could not start this machine. Its own message is above.",
+		"game_setting.dip": "A dip switch of this game's board: '%1'. The game reads it as part of the machine, so a movie needs the same value to play back. The default is MAME's.",
 		"note.no_machine": "MAME 2003-Plus has no machine by that name. A game is known by the name of its rom set: ssf2t.zip is the machine ssf2t.",
 		"note.no_set": "No rom set yet.",
+		"slot.disc.title": "Disc images",
+		"slot.disc.help": "The CHD images of a game that has a hard disk, a CD or a laserdisc, with the file names MAME uses (for example biofreak.chd). The disc is read from memory; what the game writes to it is part of a savestate and never changes the image.",
 		"slot.game.title": "Rom set",
-		"slot.game.help": "The game's ROM set, with the file name MAME uses (for example ssf2t.zip). The name is how the core knows which game it is.",
+		"slot.game.help": "The game's ROM set, with the file name MAME uses (for example puckman.zip). The name is how the core knows which game it is.",
 		"slot.firmware.title": "BIOS and other sets",
 		"slot.firmware.help": "The other rom sets this game reads from, each with the file name MAME uses: its board's BIOS set (neogeo.zip), its parent's set if it is a clone, and the sets of the devices its board has. They are mounted beside the game and found by name."
 	}

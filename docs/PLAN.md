@@ -112,8 +112,9 @@ covers them.
 | Patch | What |
 |---|---|
 | 0001 | A game's read of its own input port is noted, which is what tells a lag frame from a frame the game read a control in. MAME's once-a-frame update does not go through that function. |
-| 0002 | The sandbox root joins with one separator. A bare rom is mounted at `/<name>`; MAME's content folder is then `/`, and its own join made `//name`, which the flat file system does not have. |
+| 0002 | The sandbox root joins with one separator, and a file asked for inside a folder is fetched by its own name. A bare rom's content folder is `/` or `.`; a CHD is asked for as `biofreak/biofreak.chd`. The flat file system has only the files a project mounts. |
 | 0003 | A static archive carries libretro-common. `STATIC_LINKING=1` leaves those files out because RetroArch supplies them; `CHIMERA_CORE=1` asks for them. |
+| 0004 | A hard disk's changes go to MAME's differencing image in memory, not a file beside the CHD. The sandbox has no writable folder; what a game writes is part of its savestate. |
 
 ## Measured
 
@@ -144,18 +145,41 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
 - The package is one deterministic zip; the build of `27b675d` is 10,030,873
   bytes, SHA-1 `4497d030f5e417595f8baf3077c31c1af570acea`.
 
+### 2026-12-02: real games, their switches, and a disc
+
+Thirty-two rom sets were put in `tests/roms-local`. 29 run in both flavors and
+give identical RAM, picture and audio digests. Three do not load, and each
+says why: `1944` has three files missing (`nffe.03`, `nffe.05`, `1944.key`),
+`polepos` has a set of its own from another version, and `tekken` lacks
+`c2verc.2l`/`te2verc.2j` and the C76 device set. Those are content, not the
+core.
+
+Ten of the 29 are in the test script's local list: pacman, puckman, cclimber,
+centiped, commando, outrun, nemesis, 1941, nbajam and biofreak (a CHD). 120
+frames each, with controls pressed, are the same in both flavors.
+
+The game's own dip switches are now settings. They are read from the driver's
+input-port table: a name entry with a mask and a default, then one entry per
+setting. `GetGameSettings` declares each as `dip.<MAME's name>` with its
+settings as an enum, and the program's chosen value is written into the
+running machine's copy of the table before its first frame. Pac-Man has six:
+Cabinet, Coinage, Lives, Bonus Life, Difficulty, Ghost Names. A run with
+`dip.Cabinet=Cocktail` and `dip.Lives=5` differs from the default in RAM,
+picture and sound, and the sandbox gives the same changed run.
+
+`biofreak` (a CHD) needed two things: the disc is asked for inside a folder
+named after the game (`biofreak/biofreak.chd`), which the flat sandbox does
+not have (patch 0002 now fetches it by name), and MAME writes a differencing
+file beside the CHD, which the sandbox cannot create (patch 0004 keeps it in
+memory). The native and sandbox runs then agree, and the whole machine's
+savestate holds the disc's changes.
+
 ## Not done
 
-- No real arcade rom set was available here. The two builds are proven equal
-  on the synthetic set only; no game was booted, and no input was seen to
-  reach a real machine.
-- No per-game dip switches or BIOS choice: the libretro interface does not
-  offer them.
+- Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
+  BIOS-dependent set was tried.
 - No save data export: NVRAM is not written out or taken back in; the whole
   machine's savestate is the only way settings survive.
-- No CHD or hard-disk game was tried; the core has libchdr and hard-disk
-  support, but the sandbox mounts files flat and the disc path was not
-  exercised.
 - No light-gun, mouse or analog-stick game was tried.
 - No speed measurement.
 - A movie recorded from the project was not replayed in a new process through

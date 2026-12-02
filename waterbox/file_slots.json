@@ -1,5 +1,5 @@
 {
-  "_comment": "This file lists the files a project of this core takes. Chimera's New Project window is built from it. The game's zip names the machine; the other sets a MAME game reads from go in the firmware slot, where every one is mounted under its own file name and found by the emulator.",
+  "_comment": "This file lists the files a project of this core takes. Chimera's New Project window is built from it. The game's zip names the machine; the other sets a MAME game reads from go in the firmware slot, where every one is mounted under its own file name and found by the emulator. A CHD is a disc slot's file.",
   "slots": [
     {
       "id": "game",
@@ -20,6 +20,16 @@
         "zip"
       ],
       "help": "slot.firmware.help"
+    },
+    {
+      "id": "disc",
+      "title": "slot.disc.title",
+      "min": 0,
+      "max": 8,
+      "formats": [
+        "chd"
+      ],
+      "help": "slot.disc.help"
     }
   ]
 }

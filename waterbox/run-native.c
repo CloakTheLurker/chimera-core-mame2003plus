@@ -20,6 +20,7 @@ extern const char *GetLoadError(void);
 extern void SetButton(int32_t index, int32_t state);
 extern int IsButtonActive(int32_t index);
 extern const char *GetButtonName(int32_t index);
+extern const char *DescribeDips(void);
 extern int GetButtonCount(void);
 extern void FrameAdvance(uint64_t packed);
 extern int InputWasRead(void);
@@ -83,7 +84,7 @@ int main(int argc, char **argv)
 		.button_count = GetButtonCount,
 		.button_active = IsButtonActive,
 		.button_name = GetButtonName,
-		.describe = NULL,
+		.describe = DescribeDips,
 		.describe_axes = NULL,
 		.frame = frame,
 		.input_was_read = InputWasRead,
