@@ -135,7 +135,11 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   carried into a new sandbox at frame 150 lands where the straight run did.
 - The same `core.wbx` (guest ABI 1) runs under Chimera CSX 1.6.0's own
   miniBox host library as well as the current one, with the same digest.
-- The package is 10,030,868 bytes, one deterministic zip.
+- Chimera CSX 1.6.0's engine opened a project of the synthetic set and ran
+  120 frames through the package, recording them.
+- Chimera's package contract tests against the package: 26 passed, 0 failed
+  (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
+- The package is 10,030,884 bytes, one deterministic zip.
 
 ## Not done
 
@@ -151,5 +155,10 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   exercised.
 - No light-gun, mouse or analog-stick game was tried.
 - No speed measurement.
+- A movie recorded from the project was not replayed in a new process through
+  the bare-rom form: that form mounts the game under the movie's name, and
+  this core names a machine by its rom set's own name. The project form ran
+  and recorded 120 frames through Chimera CSX 1.6.0's engine; the frontend's
+  own replay of a project movie was not run.
 - The window test against a real frontend was not run; the package was checked
-  with Chimera's contract tests only.
+  with Chimera's contract tests and run through its headless engine.

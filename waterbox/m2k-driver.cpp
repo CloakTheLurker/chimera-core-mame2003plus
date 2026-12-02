@@ -534,11 +534,7 @@ std::string FindGame()
 {
 	char name[1024];
 	if (wbx_slot_name("game", 0, name, sizeof name) || wbx_slot_name("romset", 0, name, sizeof name))
-	{
-		std::string s = name;
-		while (!s.empty() && (s[0] == '/' || s[0] == '\\')) s.erase(0, 1);
-		return s;
-	}
+		return std::string(name);
 	FILE *f = fopen("rom.name", "rb");
 	if (f)
 	{
@@ -546,9 +542,7 @@ std::string FindGame()
 		fclose(f);
 		name[n] = '\0';
 		while (n > 0 && (name[n - 1] == '\n' || name[n - 1] == '\r' || name[n - 1] == ' ')) name[--n] = '\0';
-		std::string s = name;
-		while (!s.empty() && (s[0] == '/' || s[0] == '\\')) s.erase(0, 1);
-		return s;
+		return std::string(name);
 	}
 	return std::string();
 }
