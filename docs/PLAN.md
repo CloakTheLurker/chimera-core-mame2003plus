@@ -141,8 +141,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   project and ran 60 frames through the same package.
 - Chimera's package contract tests against the package: 26 passed, 0 failed
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
-- The package is 10,030,876 bytes, one deterministic zip (SHA-1
-  `e81094da0b5da9edf0278873cb52b523d8d69524` for the build of `b871571`).
+- The package is one deterministic zip; the build of `27b675d` is 10,030,884
+  bytes, SHA-1 `4497d030f5e417595f8baf3077c31c1af570acea`.
 
 ## Not done
 
