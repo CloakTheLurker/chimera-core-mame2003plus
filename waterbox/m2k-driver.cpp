@@ -247,7 +247,7 @@ const char *Override(const char *key)
 	{
 		if (options.content_flags[CONTENT_LIGHTGUN]) return "lightgun";
 		if (options.content_flags[CONTENT_TRACKBALL] || options.content_flags[CONTENT_DIAL]
-		    || options.content_flags[CONTENT_PADDLE]) return "mouse";
+		    || options.content_flags[CONTENT_PADDLE] || options.content_flags[CONTENT_AD_STICK]) return "mouse";
 		return "disabled";
 	}
 	for (size_t i = 0; i < s_overrides.size(); i++)
@@ -279,7 +279,6 @@ void SetOverrides()
 	s_overrides.push_back(std::make_pair("mame2003-plus_sh2_dynarec", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_sh3_dynarec", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_stv_video_threads", "disabled"));
-	s_overrides.push_back(std::make_pair("mame2003-plus_nvram_bootstraps", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_cheat_input_ports", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_digital_joy_centering", "disabled"));
 }
@@ -414,7 +413,9 @@ void VideoRefresh(const void *data, unsigned width, unsigned height, size_t pitc
 	for (unsigned y = 0; y < h; y++)
 	{
 		const uint8_t *row = src + y * pitch;
-		uint32_t *dst = s_video + y * kMaxSide;
+		/* the frontend reads the picture as width * height pixels, so the
+		 * destination is packed, not the full square the arena holds */
+		uint32_t *dst = s_video + y * w;
 		if (s_pixelFormat == RETRO_PIXEL_FORMAT_XRGB8888)
 		{
 			const uint32_t *p = (const uint32_t *)row;
@@ -574,7 +575,7 @@ void ComputeActive()
 			}
 	}
 	const bool sticks = HasFlag(CONTENT_AD_STICK) || HasFlag(CONTENT_DUAL_JOYSTICK);
-	const bool mouse = HasFlag(CONTENT_TRACKBALL) || HasFlag(CONTENT_DIAL) || HasFlag(CONTENT_PADDLE);
+	const bool mouse = HasFlag(CONTENT_TRACKBALL) || HasFlag(CONTENT_DIAL) || HasFlag(CONTENT_PADDLE) || HasFlag(CONTENT_AD_STICK);
 	const bool gun = HasFlag(CONTENT_LIGHTGUN);
 	for (int i = 0; i < s_axisCount; i++)
 	{
@@ -733,6 +734,57 @@ bool ApplyDips()
 
 } // namespace
 
+// ---- save data -------------------------------------------------------------
+//
+// MAME's NVRAM is one blob per machine: its handler reads it at startup and
+// writes it at shutdown. The fileio patch keeps it in memory; this turns that
+// into Chimera's Save data slot (one file, <game>.nv) and back.
+
+namespace {
+
+std::vector<uint8_t> s_saveData;
+std::string s_saveName;
+bool s_saveValid;
+
+void ImportSaveData()
+{
+	char entry[512];
+	const int count = wbx_slot_count("savedata");
+	for (int i = 0; i < count; i++)
+	{
+		if (wbx_slot_name("savedata", i, entry, sizeof entry) == nullptr) continue;
+		FILE *f = fopen(entry, "rb");
+		if (!f) continue;
+		std::vector<uint8_t> bytes;
+		uint8_t chunk[65536];
+		size_t got;
+		while ((got = fread(chunk, 1, sizeof chunk, f)) > 0)
+			bytes.insert(bytes.end(), chunk, chunk + got);
+		fclose(f);
+		if (bytes.empty()) continue;
+		mame_set_nvram(bytes.data(), unsigned(bytes.size()));
+		const char *base = strrchr(entry, '/');
+		s_saveName = base != nullptr ? base + 1 : entry;
+		return;
+	}
+}
+
+void BuildSaveData()
+{
+	s_saveValid = true;
+	s_saveData.clear();
+	if (!Machine || !Machine->drv || !Machine->drv->nvram_handler) return;
+	mame_file *file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
+	if (!file) return;
+	(*Machine->drv->nvram_handler)(file, 1);
+	mame_fclose(file);
+	unsigned int length = 0;
+	const unsigned char *data = mame_get_nvram(&length);
+	if (data && length) s_saveData.assign(data, data + length);
+}
+
+} // namespace
+
 extern "C" int m2k_input_read_flag;
 
 
@@ -763,6 +815,8 @@ int m2k_init(void)
 	 * copy is written below, after the machine is built and before its first
 	 * frame. */
 	BuildDips(driver);
+	s_saveName = std::string(driver->name) + ".nv";
+	ImportSaveData();
 
 	retro_set_environment(Env);
 	retro_set_video_refresh(VideoRefresh);
@@ -859,6 +913,7 @@ void m2k_frame(void)
 	if (!s_inited) return;
 	s_audioFrames = 0;
 	s_polled = false;
+	s_saveValid = false;
 	m2k_input_read_flag = 0;
 	retro_run();
 }
@@ -1006,6 +1061,31 @@ int64_t m2k_domain_size(int index)
 {
 	const int i = DomainIndex(index);
 	return i < 0 ? 0 : int64_t(Machine->memory_region[i].length);
+}
+
+int32_t m2k_save_count(void)
+{
+	if (!s_saveValid) BuildSaveData();
+	return s_saveData.empty() ? 0 : 1;
+}
+
+const char *m2k_save_name(int32_t index)
+{
+	return index == 0 ? s_saveName.c_str() : "";
+}
+
+int64_t m2k_save_size(int32_t index)
+{
+	if (index != 0) return 0;
+	if (!s_saveValid) BuildSaveData();
+	return int64_t(s_saveData.size());
+}
+
+const uint8_t *m2k_save_data(int32_t index)
+{
+	if (index != 0) return nullptr;
+	if (!s_saveValid) BuildSaveData();
+	return s_saveData.data();
 }
 
 /* the patch in inptport.c sets this when the game reads one of its ports */

@@ -34,12 +34,12 @@ mkdir -p "$obj"
 sh "$here/build-m2k.sh" "$flavor" -m "$mb" -j "$jobs" >/dev/null
 lib="$m2k/mame2003_plus_libretro.so"
 
-inc="-I$here -I$src/src -I$src/src/libretro-common/include -I$src/src/mame2003"
+inc="-I$here -I$m2k/src -I$m2k/src/libretro-common/include -I$m2k/src/mame2003"
 
 case "$flavor" in
 	native)
 		cc="g++"
-		flags="-O2"
+		flags="-O2 -DCHIMERA_CORE"
 		shim="-I$here/native-shim"
 		;;
 	guest)
@@ -47,7 +47,7 @@ case "$flavor" in
 		gccver="$(gcc -dumpfullversion)"
 		guestflags="-specs=$sr/lib/musl-gcc.specs -fvisibility=hidden -mcmodel=large -mstack-protector-guard=global -fno-stack-protector -fno-pic -fno-pie -fcf-protection=none"
 		cc="g++ $guestflags -nostdinc++ -I$sr/include/c++/$gccver -I$sr/include/c++/$gccver/x86_64-linux-musl"
-		flags="-O2"
+		flags="-O2 -DCHIMERA_CORE"
 		shim="-I$mb/extern/emulibc"
 		;;
 esac

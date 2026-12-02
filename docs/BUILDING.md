@@ -72,8 +72,14 @@ sandbox are the same machine; it does not prove Pac-Man plays.
 With rom sets in `tests/roms-local/` the script also runs ten of them in both
 flavors: pacman, puckman, cclimber, centiped, commando, outrun, nemesis, 1941,
 nbajam and biofreak (a CHD). A CHD is read from the folder root, as a project's
-disc slot mounts it. The script also changes two of Pac-Man's dip switches and
-checks that the run changes and both flavors change the same way.
+disc slot mounts it. It also changes two of Pac-Man's dip switches, drives a
+trackball (Centipede), a spinner (Tempest) and an analog handlebar (Paperboy)
+through their axes, and writes NBA Jam's NVRAM out, puts it back and compares
+the round trip.
+
+`tests/speed.sh [frames] [game...]` prints frames a second for both flavors;
+without arguments it measures pacman, outrun, nbajam, biofreak and primrage
+for 3000 frames.
 
 Chimera's own contract tests run when a built test runner is found:
 

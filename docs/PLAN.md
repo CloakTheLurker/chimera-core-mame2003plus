@@ -115,6 +115,7 @@ covers them.
 | 0002 | The sandbox root joins with one separator, and a file asked for inside a folder is fetched by its own name. A bare rom's content folder is `/` or `.`; a CHD is asked for as `biofreak/biofreak.chd`. The flat file system has only the files a project mounts. |
 | 0003 | A static archive carries libretro-common. `STATIC_LINKING=1` leaves those files out because RetroArch supplies them; `CHIMERA_CORE=1` asks for them. |
 | 0004 | A hard disk's changes go to MAME's differencing image in memory, not a file beside the CHD. The sandbox has no writable folder; what a game writes is part of its savestate. |
+| 0005 | NVRAM is a RAM file: a write replaces the stored copy, a read begins from it. The sandbox has no writable file, and a game's bootstrap (a built-in first NVRAM image) needs the same path. |
 
 ## Measured
 
@@ -130,7 +131,7 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   eight axes each.
 - The synthetic Pac-Man set (`puckman`, 224x288 upright) runs 300 frames in
   both flavors with identical lines: RAM `72766b26ac5ddc9e`, picture
-  `39044dbf13172c43`, 792 stereo sample frames at `f381f7187e915803`. The
+  `23fcefaff8904243`, 792 stereo sample frames at `f381f7187e915803`. The
   whole machine's state is 1,864,876 bytes.
 - Save-and-load around every frame gives the same 300 frames, and a state
   carried into a new sandbox at frame 150 lands where the straight run did.
@@ -174,14 +175,68 @@ file beside the CHD, which the sandbox cannot create (patch 0004 keeps it in
 memory). The native and sandbox runs then agree, and the whole machine's
 savestate holds the disc's changes.
 
+### 2026-12-02: NVRAM, the peripherals, and the picture
+
+**The picture was wrong and the digests could not see it.** The driver wrote
+each row of its BGRA buffer 2048 pixels after the last, while the frontend
+reads the picture as `width * height` pixels packed. Both flavors produced the
+same digests, so the tests agreed on a garbage picture for every game. It was
+found by dumping a frame and reading it: the raw RGB565 the emulator handed
+over was legible, the BGRA copy was not. The driver now packs the rows, and
+Pac-Man, Centipede, OutRun, Narc and the others show their own pictures. The
+test script still compares digests, so this class of fault needs a dumped
+frame read by a person; the pictures that were checked are in the test run.
+
+**NVRAM** is a RAM file (patch 0005). A machine's handler reads it at startup
+and writes it at shutdown; the stored copy is handed to Chimera as save data,
+and the Save data slot's `<game>.nv` is put back before the first frame. A
+game's bootstrap NVRAM (a built-in first image) takes the same path, so a
+machine that needs one starts from it. `nbajam.nv` (16 KiB) and
+`centiped.nv` (64 bytes) go out, come back, and round-trip byte for byte; the
+native and sandbox runs with a saved file agree.
+
+**Peripherals**, each driven through the core's own harness on the real
+machine, with the same run in both flavors:
+
+| Game | Control | Result |
+|---|---|---|
+| Centipede | trackball (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
+| Tempest | spinner (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
+| Paperboy | analog handlebar (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
+
+An analog wheel (OutRun) is declared as `P1 Mouse X/Y` but the game did not
+change its run in the start screen; it is not proved. Terminator 2's light gun
+is wired (the core asks for the gun's X/Y and the trigger, and receives them),
+but MAME 2003-Plus's own Terminator 2 picture is broken and its gun support is
+incomplete upstream, so no game was shown to aim. One axis of one game is not
+the whole story: these are the harness's axis values, not a physical mouse.
+
+**Speed**, 3000 frames from boot, no throttle, on this 8-core machine. The
+figures are frames a second, startup included; the guest is miniBox.
+
+| Game | Native | Guest | Note |
+|---|---|---|---|
+| Pac-Man | 3449.5 | 1218.3 | small board, no sound chip strain |
+| OutRun | 1000.3 | 628.3 | 68000 road renderer |
+| NBA Jam | 417.4 | 277.4 | TMS34010 and DCS sound |
+| Primal Rage | 406.8 | 321.5 | 3D board |
+| BioFreak | 55.2 | 50.0 | a CHD, below 60 in both |
+
+Everything but the CHD game is far above 60 frames a second; BioFreak is not,
+even natively, and would need the recompiler this core deliberately does not
+build.
+
 ## Not done
 
 - Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
   BIOS-dependent set was tried.
-- No save data export: NVRAM is not written out or taken back in; the whole
-  machine's savestate is the only way settings survive.
-- No light-gun, mouse or analog-stick game was tried.
-- No speed measurement.
+- A light-gun game was not shown to play: Terminator 2's picture is broken in
+  MAME 2003-Plus, whose gun support is incomplete. The gun's X/Y and trigger
+  are declared and reach the core.
+- OutRun's analog wheel did not change the run in the start screen, and the
+  peripherals were driven as axis values, not with a physical mouse or wheel.
+- BioFreak runs below 60 frames a second (see the table); the recompiler is
+  not built.
 - A movie recorded from the project was not replayed in a new process through
   the bare-rom form: that form mounts the game under the movie's name, and
   this core names a machine by its rom set's own name. The project form ran

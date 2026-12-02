@@ -9,6 +9,8 @@
 		"slot.disc.help": "The CHD images of a game that has a hard disk, a CD or a laserdisc, with the file names MAME uses (for example biofreak.chd). The disc is read from memory; what the game writes to it is part of a savestate and never changes the image.",
 		"slot.game.title": "Rom set",
 		"slot.game.help": "The game's ROM set, with the file name MAME uses (for example puckman.zip). The name is how the core knows which game it is.",
+		"slot.savedata.title": "Save data",
+		"slot.savedata.help": "What the machine keeps when the power is off, in the file Export Save Data wrote (its name ends in .nv). It is put back into the machine before the first frame; with none, the machine starts as it left the factory.",
 		"slot.firmware.title": "BIOS and other sets",
 		"slot.firmware.help": "The other rom sets this game reads from, each with the file name MAME uses: its board's BIOS set (neogeo.zip), its parent's set if it is a clone, and the sets of the devices its board has. They are mounted beside the game and found by name."
 	}

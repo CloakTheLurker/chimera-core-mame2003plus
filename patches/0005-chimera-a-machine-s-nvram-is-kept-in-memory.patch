@@ -1,0 +1,126 @@
+From: Chimera <chimera@example.invalid>
+Subject: a machine's NVRAM is kept in memory
+
+MAME writes a machine's NVRAM to a file at shutdown and reads it at startup.
+The sandbox has files, not folders, and no writable one, so a game's NVRAM
+would be lost and its bootstrap (a built-in first NVRAM image, which some
+games need to boot) could not be used. NVRAM is now a RAM file: a write
+replaces the stored copy, a read begins from it, and Chimera hands the stored
+copy out as save data.
+--- a/src/fileio.h
++++ b/src/fileio.h
+@@ -90,6 +90,11 @@
+ int mame_faccess(const char *filename, int filetype);
+ mame_file *mame_fopen(const char *gamename, const char *filename, int filetype, int openforwrite);
+ mame_file *mame_fopen_rom(const char *gamename, const char *filename, const char* exphash);
++#ifdef CHIMERA_CORE
++/* the machine's NVRAM, kept in memory: the sandbox has no writable folder */
++void mame_set_nvram(const void *data, unsigned int length);
++const unsigned char *mame_get_nvram(unsigned int *length);
++#endif
+ UINT32 mame_fread(mame_file *file, void *buffer, UINT32 length);
+ UINT32 mame_fwrite(mame_file *file, const void *buffer, UINT32 length);
+ UINT32 mame_fread_swap(mame_file *file, void *buffer, UINT32 length);
+--- a/src/fileio.c
++++ b/src/fileio.c
+@@ -50,6 +50,7 @@
+ 	UINT64 offset;
+ 	UINT64 length;
+ 	UINT64 capacity;	/* RAM_FILE: bytes allocated for data */
++	UINT8 is_nvram;		/* RAM_FILE holding the machine's NVRAM */
+ 	UINT8 eof;
+ 	UINT8 type;
+ 	char hash[HASH_BUF_SIZE];
+@@ -57,6 +58,36 @@
+ 
+ 
+ 
++#ifdef CHIMERA_CORE
++/* The machine's NVRAM is a file MAME reads at startup and writes at shutdown.
++ * The sandbox has no writable file, so it lives here, is read through a RAM
++ * file, and is handed to Chimera as save data. */
++static UINT8 *chimera_nvram;
++static UINT32 chimera_nvram_length;
++
++void mame_set_nvram(const void *data, unsigned int length)
++{
++	free(chimera_nvram);
++	chimera_nvram = NULL;
++	chimera_nvram_length = 0;
++	if (data && length)
++	{
++		chimera_nvram = (UINT8 *)malloc(length);
++		if (chimera_nvram)
++		{
++			memcpy(chimera_nvram, data, length);
++			chimera_nvram_length = length;
++		}
++	}
++}
++
++const unsigned char *mame_get_nvram(unsigned int *length)
++{
++	if (length) *length = chimera_nvram_length;
++	return chimera_nvram;
++}
++#endif
++
+ /***************************************************************************
+ 	PROTOTYPES
+ ***************************************************************************/
+@@ -391,6 +422,23 @@
+ 
+ 		case ZIPPED_FILE:
+ 		case RAM_FILE:
++#ifdef CHIMERA_CORE
++			if (file->is_nvram)
++			{
++				free(chimera_nvram);
++				chimera_nvram = NULL;
++				chimera_nvram_length = 0;
++				if (file->data && file->length)
++				{
++					chimera_nvram = (UINT8 *)malloc((size_t)file->length);
++					if (chimera_nvram)
++					{
++						memcpy(chimera_nvram, file->data, (size_t)file->length);
++						chimera_nvram_length = (UINT32)file->length;
++					}
++				}
++			}
++#endif
+ 			if (file->data)
+ 				free(file->data);
+ 			break;
+@@ -995,6 +1043,31 @@
+ 		newfile->type = RAM_FILE;
+ 		return newfile;
+ 	}
++
++	/* NVRAM is a RAM file: written, it replaces the stored copy; read, it
++	 * starts from it. With no stored copy a game starts at its defaults. */
++	if (pathtype == FILETYPE_NVRAM)
++	{
++		newfile = (mame_file *)calloc(1, sizeof(mame_file));
++		if (!newfile) return NULL;
++		newfile->type = RAM_FILE;
++		newfile->is_nvram = 1;
++		if (flags & FILEFLAG_OPENWRITE) return newfile;
++		if (!chimera_nvram || !chimera_nvram_length)
++		{
++			free(newfile);
++			return NULL;
++		}
++		newfile->data = (UINT8 *)malloc(chimera_nvram_length);
++		if (!newfile->data)
++		{
++			free(newfile);
++			return NULL;
++		}
++		memcpy(newfile->data, chimera_nvram, chimera_nvram_length);
++		newfile->length = newfile->capacity = chimera_nvram_length;
++		return newfile;
++	}
+ #endif
+ 
+ 	/* check for incompatible flags */

@@ -90,12 +90,10 @@ ECL_EXPORT uint8_t *GetMemoryDomainPtr(int i) { return m2k_domain_ptr(i); }
 ECL_EXPORT int64_t GetMemoryDomainSize(int i) { return m2k_domain_size(i); }
 ECL_EXPORT int GetMemoryDomainWritable(int i) { return i >= 0 && i < m2k_domain_count(); }
 
-/* no save data: what a device keeps with the power off is part of the whole
- * machine's savestate, and MAME 2003-Plus writes NVRAM through its own files,
- * which this core does not mount for writing. */
-ECL_EXPORT int32_t GetSaveDataFileCount(void) { return 0; }
-ECL_EXPORT const char *GetSaveDataFileName(int32_t) { return ""; }
-ECL_EXPORT int64_t GetSaveDataFileSize(int32_t) { return 0; }
-ECL_EXPORT const uint8_t *GetSaveDataFileBuffer(int32_t) { return nullptr; }
+/* what the machine keeps with the power off, as one file (<game>.nv) */
+ECL_EXPORT int32_t GetSaveDataFileCount(void) { return m2k_save_count(); }
+ECL_EXPORT const char *GetSaveDataFileName(int32_t i) { return m2k_save_name(i); }
+ECL_EXPORT int64_t GetSaveDataFileSize(int32_t i) { return m2k_save_size(i); }
+ECL_EXPORT const uint8_t *GetSaveDataFileBuffer(int32_t i) { return m2k_save_data(i); }
 
 } /* extern "C" */

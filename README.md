@@ -23,8 +23,9 @@ frame is one turn of MAME 2003-Plus's own machine loop.
 - **Disc images** (`.chd`) for a game with a hard disk, a CD or a laserdisc.
   What the game writes to the disc is kept in memory and is part of a
   savestate; the image itself is never changed.
-- **Save data**: this core keeps the machine's memory in a Chimera savestate;
-  it does not export NVRAM files yet.
+- **Save data** (optional): the `<game>.nv` file Export Save Data wrote.
+  The core writes it from the machine's NVRAM, and the Save data slot puts it
+  back before the first frame.
 
 The package carries no ROM, BIOS or disc image, and it is **non-commercial**:
 MAME 2003-Plus's licence does not allow selling it. See [LICENSE](LICENSE).
@@ -37,6 +38,13 @@ sticks, a mouse and light-gun axes. A game shows the controls its board has;
 the rest leave the input roll. MAME 2003-Plus maps its controller layouts to
 its machines, so `P1 Button 1` is the first fire button, `P1 Coin` is the
 coin slot, and `P1 Start` is the start button.
+
+A trackball or a spinner is `P1 Mouse X/Y`, movement this frame in the game's
+own counts; a paddle or an analog wheel is `P1 Mouse X/Y` as well (bind a
+mouse or a stick to it); an analog stick is `P1 Left Stick X/Y`; a light gun is
+`P1 Lightgun X/Y` and its trigger is `P1 Button 1`. MAME 2003-Plus's own
+light-gun support is incomplete (its Terminator 2 picture is broken), so a
+light-gun game is declared but not proved to play.
 
 ## Settings
 
@@ -59,11 +67,12 @@ name (`maincpu`, `gfx1`, `sound1`, ...). RAM Search covers them.
 
 ## Save data
 
-What a device keeps with the power off (an EEPROM, a battery-backed RAM) lives
-in the machine's memory and is part of a savestate. A hard disk's changes are
-kept in memory too, as MAME's own differencing image, so they are part of a
-savestate and the CHD is never changed. This core does not yet export NVRAM
-as separate files.
+What a device keeps with the power off (an EEPROM, a battery-backed RAM) is
+the machine's NVRAM. **Export Save Data** writes it as `<game>.nv`; the Save
+data slot puts that file back before the first frame. A game's built-in
+bootstrap NVRAM is used too, so a machine that needs one (Terminator 2) starts
+from it. A hard disk's changes are kept in memory, as MAME's own differencing
+image, so they are part of a savestate and the CHD is never changed.
 
 ## Using it in Chimera
 

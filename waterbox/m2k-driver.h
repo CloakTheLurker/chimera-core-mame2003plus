@@ -62,6 +62,12 @@ const char *m2k_domain_name(int index);
 uint8_t *m2k_domain_ptr(int index);
 int64_t m2k_domain_size(int index);
 
+/* what the machine keeps with the power off, as save data files */
+int32_t m2k_save_count(void);
+const char *m2k_save_name(int32_t index);
+int64_t m2k_save_size(int32_t index);
+const uint8_t *m2k_save_data(int32_t index);
+
 #ifdef __cplusplus
 }
 #endif

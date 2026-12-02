@@ -30,6 +30,16 @@
         "chd"
       ],
       "help": "slot.disc.help"
+    },
+    {
+      "id": "savedata",
+      "title": "slot.savedata.title",
+      "min": 0,
+      "max": 8,
+      "formats": [
+        "nv"
+      ],
+      "help": "slot.savedata.help"
     }
   ]
 }

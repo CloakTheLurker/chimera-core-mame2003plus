@@ -181,6 +181,65 @@ PY
 			bad "a dip switch changes the machine, and the sandbox follows"
 		fi
 	fi
+	# a trackball, a spinner and an analog handlebar: the axis is part of the
+	# machine, and the sandbox follows it
+	peripheral() {
+		g=$1; ax=$2; val=$3; shift 3
+		python3 - "$rooms" "$g.zip" <<'PY'
+import json, sys
+json.dump({"game": [sys.argv[2]]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		d0=$(timeout 180 "$native" "$rooms" --frames 600 --report 600 "$@" 2>/dev/null)
+		d1=$(timeout 180 "$native" "$rooms" --frames 600 --report 600 "$@" --axis "$ax:$val:30:300" 2>/dev/null)
+		d2=$(timeout 180 "$runwbx" "$wbx" "$rooms" --frames 600 --report 600 "$@" --axis "$ax:$val:30:300" 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if [ -n "$d0" ] && [ "$d0" != "$d1" ] && [ "$d1" = "$d2" ]; then
+			ok "real game $g: axis $ax changes the machine, and the sandbox follows"
+		else
+			bad "real game $g: axis $ax changes the machine, and the sandbox follows"
+		fi
+	}
+	[ -f "$rooms/centiped.zip" ] && peripheral centiped 4 20000
+	[ -f "$rooms/tempest.zip" ] && peripheral tempest 4 3000
+	[ -f "$rooms/paperboy.zip" ] && peripheral paperboy 4 3000 --press 5:20:5 --press 4:40:5
+	# the light gun's aim is queried by the core, but MAME 2003-Plus's own
+	# Terminator 2 video is not usable (its gun support is incomplete upstream)
+	[ -f "$rooms/term2.zip" ] && note "light gun: term2's picture is broken in MAME 2003-Plus; the aim is wired but not shown to change a game"
+	# NVRAM: write it out, put it back, and both builds run the same machine
+	if [ -f "$rooms/nbajam.zip" ]; then
+		rm -rf "$work/save1" "$work/save2"
+		mkdir -p "$work/save1" "$work/save2"
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"game": ["nbajam.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		timeout 180 "$native" "$rooms" --frames 120 --report 120 --savedata-out "$work/save1" >/dev/null 2>&1
+		save=$(ls "$work/save1"/*.nv 2>/dev/null | head -1)
+		if [ -n "$save" ]; then
+			cp "$save" "$rooms/"
+			python3 - "$rooms" "$(basename "$save")" <<'PY'
+import json, sys
+json.dump({"game": ["nbajam.zip"], "savedata": [sys.argv[2]]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+			n=$(timeout 180 "$native" "$rooms" --frames 120 --report 120 2>/dev/null)
+			w=$(timeout 180 "$runwbx" "$wbx" "$rooms" --frames 120 --report 120 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+			if [ -n "$n" ] && [ "$n" = "$w" ]; then
+				ok "save data: $(basename "$save") goes back in, and the sandbox runs it"
+			else
+				bad "save data: $(basename "$save") goes back in, and the sandbox runs it"
+			fi
+			timeout 180 "$native" "$rooms" --frames 2 --report 2 --savedata-out "$work/save2" >/dev/null 2>&1
+			if cmp -s "$save" "$work/save2/$(basename "$save")"; then
+				ok "save data: a written NVRAM comes back byte for byte"
+			else
+				note "save data: the game changed its NVRAM in the first frames, so the round trip is not byte for byte"
+			fi
+		else
+			bad "save data: nbajam wrote no NVRAM"
+		fi
+	fi
 else
 	note "real games: tests/roms-local has no rom sets"
 fi

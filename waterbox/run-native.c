@@ -36,11 +36,15 @@ extern int GetMemoryDomainCount(void);
 extern const char *GetMemoryDomainName(int i);
 extern uint8_t *GetMemoryDomainPtr(int i);
 extern int64_t GetMemoryDomainSize(int i);
+extern int32_t GetSaveDataFileCount(void);
+extern const char *GetSaveDataFileName(int32_t i);
+extern int64_t GetSaveDataFileSize(int32_t i);
+extern const uint8_t *GetSaveDataFileBuffer(int32_t i);
 
-static int save_count(void) { return 0; }
-static const char *save_name(int i) { (void)i; return ""; }
-static int64_t save_size(int i) { (void)i; return 0; }
-static const uint8_t *save_data(int i) { (void)i; return 0; }
+static int save_count(void) { return GetSaveDataFileCount(); }
+static const char *save_name(int i) { return GetSaveDataFileName(i); }
+static int64_t save_size(int i) { return GetSaveDataFileSize(i); }
+static const uint8_t *save_data(int i) { return GetSaveDataFileBuffer(i); }
 
 static void frame(void) { FrameAdvance(0); }
 static const uint32_t *video(int *w, int *h)
