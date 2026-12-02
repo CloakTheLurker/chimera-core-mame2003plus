@@ -1,0 +1,17 @@
+From: Chimera <chimera@example.invalid>
+Subject: a static archive carries libretro-common
+
+With STATIC_LINKING=1 the Makefile leaves libretro-common out, because that
+is how RetroArch links a core into itself and provides those files. Chimera
+links the archive into its own guest, so it needs them. CHIMERA_CORE=1 says
+so without changing what STATIC_LINKING=1 means for everyone else.
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -2876,6 +2876,6 @@
+ endif
+ 
+-ifeq ($(STATIC_LINKING),1)
++ifeq ($(STATIC_LINKING)$(CHIMERA_CORE),10)
+ else
+ SOURCES_C += \
+ 	$(LIBRETRO_COMM_DIR)/compat/compat_posix_string.c \

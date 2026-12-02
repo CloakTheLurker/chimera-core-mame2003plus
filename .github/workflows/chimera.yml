@@ -1,0 +1,47 @@
+name: chimera-core-mame2003plus
+
+# What a public runner proves: both flavors build, the patch series applies,
+# the panel files are generated, the native reference and the sandbox agree
+# frame by frame, a savestate survives rerecord and a new sandbox, and the
+# package declares what Chimera reads. It runs the synthetic Pac-Man set: no
+# copyrighted ROM is fetched or uploaded. A real game and its BIOS sets are
+# tested where they are, by hand.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 meson ninja-build git unzip
+      - name: miniBox
+        run: |
+          git clone --depth 1 https://github.com/ToolAssisted-run/chimera-common-minibox.git "$HOME/minibox"
+          meson setup "$HOME/minibox/build/meson-linux" "$HOME/minibox"
+          meson compile -C "$HOME/minibox/build/meson-linux"
+          meson setup "$HOME/minibox/build/meson-cpp" "$HOME/minibox" -Dguest_cpp=true
+          meson compile -C "$HOME/minibox/build/meson-cpp" musl-gcc emulibc.c.o cxxglue.c.o
+      - name: test
+        run: |
+          export MINIBOX_DIR="$HOME/minibox"
+          ./waterbox/run-gate.sh
+      - name: package
+        run: |
+          export MINIBOX_DIR="$HOME/minibox"
+          ./waterbox/build-package.sh -m "$MINIBOX_DIR" -o "$PWD/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mame2003plus-${{ github.sha }}
+          path: dist/mame2003plus.chimeraCore
+          if-no-files-found: error

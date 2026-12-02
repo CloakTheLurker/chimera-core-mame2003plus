@@ -1,0 +1,75 @@
+{
+  "package": "mame2003plus",
+  "effectiveTerms": "MAME 2003-Plus's classic MAME Non-Commercial license",
+  "commercialUse": "prohibited",
+  "note": "The built core combines this repository's integration (MIT) with MAME 2003-Plus, a derivative of MAME 0.78. MAME 2003-Plus is under the classic MAME Non-Commercial license: its source is free and may be modified and redistributed, but selling it is not allowed, and a modified distribution must keep its source freely available and must not call itself MAME. This package is therefore non-commercial. It carries no ROM, BIOS or disc image: a game's rom sets and their BIOS sets are supplied by the user.",
+  "components": [
+    {
+      "name": "chimera-core-mame2003plus (integration)",
+      "license": "MIT",
+      "url": "https://github.com/ToolAssisted-run/chimera-core-mame2003plus",
+      "commit": "{selfCommit}",
+      "file": "LICENSE",
+      "sourceUrl": "https://github.com/ToolAssisted-run/chimera-core-mame2003plus/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "MAME 2003-Plus",
+      "license": "Classic MAME Non-Commercial license (MAME 0.78 terms)",
+      "url": "https://github.com/libretro/mame2003-plus-libretro",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "file": "extern/mame2003-plus/LICENSE.md",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libchdr",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/rtissera/libchdr",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "file": "extern/mame2003-plus/src/lib/libchdr/LICENSE.txt",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "LZMA SDK (through libchdr)",
+      "license": "public domain",
+      "url": "https://www.7-zip.org/sdk.html",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "file": "extern/mame2003-plus/src/lib/libchdr/deps/lzma/LICENSE",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "SLJIT",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/zherczeg/sljit",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "file": "extern/mame2003-plus/src/lib/sljit/LICENSE",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "zlib",
+      "license": "Zlib",
+      "url": "https://zlib.net/",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "file": "extern/mame2003-plus/src/lib/zlib/zlib.h",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libretro-common",
+      "license": "MIT and BSD-3-Clause, file by file",
+      "url": "https://github.com/libretro/libretro-common",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libFLAC",
+      "license": "BSD-3-Clause",
+      "url": "https://xiph.org/flac/",
+      "commit": "{submodule:extern/mame2003-plus}",
+      "sourceUrl": "https://github.com/libretro/mame2003-plus-libretro/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "miniBox guest kit and emulibc (linked into the guest)",
+      "license": "MIT",
+      "url": "https://github.com/ToolAssisted-run/chimera-common-minibox"
+    }
+  ]
+}

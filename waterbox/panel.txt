@@ -1,0 +1,192 @@
+button P1 Up
+button P1 Down
+button P1 Left
+button P1 Right
+button P1 Start
+button P1 Coin
+button P1 Button 1
+button P1 Button 2
+button P1 Button 3
+button P1 Button 4
+button P1 Button 5
+button P1 Button 6
+button P1 Button 7
+button P1 Button 8
+button P1 Button 9
+button P1 Button 10
+button P2 Up
+button P2 Down
+button P2 Left
+button P2 Right
+button P2 Start
+button P2 Coin
+button P2 Button 1
+button P2 Button 2
+button P2 Button 3
+button P2 Button 4
+button P2 Button 5
+button P2 Button 6
+button P2 Button 7
+button P2 Button 8
+button P2 Button 9
+button P2 Button 10
+button P3 Up
+button P3 Down
+button P3 Left
+button P3 Right
+button P3 Start
+button P3 Coin
+button P3 Button 1
+button P3 Button 2
+button P3 Button 3
+button P3 Button 4
+button P3 Button 5
+button P3 Button 6
+button P3 Button 7
+button P3 Button 8
+button P3 Button 9
+button P3 Button 10
+button P4 Up
+button P4 Down
+button P4 Left
+button P4 Right
+button P4 Start
+button P4 Coin
+button P4 Button 1
+button P4 Button 2
+button P4 Button 3
+button P4 Button 4
+button P4 Button 5
+button P4 Button 6
+button P4 Button 7
+button P4 Button 8
+button P4 Button 9
+button P4 Button 10
+button P5 Up
+button P5 Down
+button P5 Left
+button P5 Right
+button P5 Start
+button P5 Coin
+button P5 Button 1
+button P5 Button 2
+button P5 Button 3
+button P5 Button 4
+button P5 Button 5
+button P5 Button 6
+button P5 Button 7
+button P5 Button 8
+button P5 Button 9
+button P5 Button 10
+button P6 Up
+button P6 Down
+button P6 Left
+button P6 Right
+button P6 Start
+button P6 Coin
+button P6 Button 1
+button P6 Button 2
+button P6 Button 3
+button P6 Button 4
+button P6 Button 5
+button P6 Button 6
+button P6 Button 7
+button P6 Button 8
+button P6 Button 9
+button P6 Button 10
+button P7 Up
+button P7 Down
+button P7 Left
+button P7 Right
+button P7 Start
+button P7 Coin
+button P7 Button 1
+button P7 Button 2
+button P7 Button 3
+button P7 Button 4
+button P7 Button 5
+button P7 Button 6
+button P7 Button 7
+button P7 Button 8
+button P7 Button 9
+button P7 Button 10
+button P8 Up
+button P8 Down
+button P8 Left
+button P8 Right
+button P8 Start
+button P8 Coin
+button P8 Button 1
+button P8 Button 2
+button P8 Button 3
+button P8 Button 4
+button P8 Button 5
+button P8 Button 6
+button P8 Button 7
+button P8 Button 8
+button P8 Button 9
+button P8 Button 10
+axis P1 Left Stick X -32768 32767
+axis P1 Left Stick Y -32768 32767
+axis P1 Right Stick X -32768 32767
+axis P1 Right Stick Y -32768 32767
+axis P1 Mouse X -32768 32767
+axis P1 Mouse Y -32768 32767
+axis P1 Lightgun X -32768 32767
+axis P1 Lightgun Y -32768 32767
+axis P2 Left Stick X -32768 32767
+axis P2 Left Stick Y -32768 32767
+axis P2 Right Stick X -32768 32767
+axis P2 Right Stick Y -32768 32767
+axis P2 Mouse X -32768 32767
+axis P2 Mouse Y -32768 32767
+axis P2 Lightgun X -32768 32767
+axis P2 Lightgun Y -32768 32767
+axis P3 Left Stick X -32768 32767
+axis P3 Left Stick Y -32768 32767
+axis P3 Right Stick X -32768 32767
+axis P3 Right Stick Y -32768 32767
+axis P3 Mouse X -32768 32767
+axis P3 Mouse Y -32768 32767
+axis P3 Lightgun X -32768 32767
+axis P3 Lightgun Y -32768 32767
+axis P4 Left Stick X -32768 32767
+axis P4 Left Stick Y -32768 32767
+axis P4 Right Stick X -32768 32767
+axis P4 Right Stick Y -32768 32767
+axis P4 Mouse X -32768 32767
+axis P4 Mouse Y -32768 32767
+axis P4 Lightgun X -32768 32767
+axis P4 Lightgun Y -32768 32767
+axis P5 Left Stick X -32768 32767
+axis P5 Left Stick Y -32768 32767
+axis P5 Right Stick X -32768 32767
+axis P5 Right Stick Y -32768 32767
+axis P5 Mouse X -32768 32767
+axis P5 Mouse Y -32768 32767
+axis P5 Lightgun X -32768 32767
+axis P5 Lightgun Y -32768 32767
+axis P6 Left Stick X -32768 32767
+axis P6 Left Stick Y -32768 32767
+axis P6 Right Stick X -32768 32767
+axis P6 Right Stick Y -32768 32767
+axis P6 Mouse X -32768 32767
+axis P6 Mouse Y -32768 32767
+axis P6 Lightgun X -32768 32767
+axis P6 Lightgun Y -32768 32767
+axis P7 Left Stick X -32768 32767
+axis P7 Left Stick Y -32768 32767
+axis P7 Right Stick X -32768 32767
+axis P7 Right Stick Y -32768 32767
+axis P7 Mouse X -32768 32767
+axis P7 Mouse Y -32768 32767
+axis P7 Lightgun X -32768 32767
+axis P7 Lightgun Y -32768 32767
+axis P8 Left Stick X -32768 32767
+axis P8 Left Stick Y -32768 32767
+axis P8 Right Stick X -32768 32767
+axis P8 Right Stick Y -32768 32767
+axis P8 Mouse X -32768 32767
+axis P8 Mouse Y -32768 32767
+axis P8 Lightgun X -32768 32767
+axis P8 Lightgun Y -32768 32767

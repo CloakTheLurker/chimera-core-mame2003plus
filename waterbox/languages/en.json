@@ -1,0 +1,11 @@
+{
+	"texts": {
+		"error.load_failed": "MAME 2003-Plus could not start this machine. Its own message is above.",
+		"note.no_machine": "MAME 2003-Plus has no machine by that name. A game is known by the name of its rom set: ssf2t.zip is the machine ssf2t.",
+		"note.no_set": "No rom set yet.",
+		"slot.game.title": "Rom set",
+		"slot.game.help": "The game's ROM set, with the file name MAME uses (for example ssf2t.zip). The name is how the core knows which game it is.",
+		"slot.firmware.title": "BIOS and other sets",
+		"slot.firmware.help": "The other rom sets this game reads from, each with the file name MAME uses: its board's BIOS set (neogeo.zip), its parent's set if it is a clone, and the sets of the devices its board has. They are mounted beside the game and found by name."
+	}
+}

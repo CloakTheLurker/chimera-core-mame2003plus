@@ -1,0 +1,28 @@
+From: Chimera <chimera@example.invalid>
+Subject: a game's input read is noted
+
+MAME's own loop reads every port once a frame for itself; the frontend is
+told of the reads a game makes through readinputport, which is what counts a
+lag frame. Without this, a frame in which the game read nothing is
+indistinguishable from one in which it read a control.
+
+The flag lives in the adapter (waterbox/m2k-driver.cpp); this is the only
+reference to it.
+--- a/src/inptport.c
++++ b/src/inptport.c
+@@ -1562,7 +1562,15 @@
+ int readinputport(int port)
+ {
+ 	struct InputPort *in;
+ 
++#ifdef CHIMERA_CORE
++	/* chimera: the game read one of its own input ports this frame. MAME's
++	 * once-a-frame update does not go through here, so a frame in which the
++	 * game read nothing leaves this clear: that is a lag frame. */
++	extern int m2k_input_read_flag;
++	m2k_input_read_flag = 1;
++#endif
++
+ 	/* Update analog ports on demand */
+ 	in=input_analog[port];
+ 	if (in)

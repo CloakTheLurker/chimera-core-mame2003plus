@@ -1,0 +1,25 @@
+{
+  "_comment": "This file lists the files a project of this core takes. Chimera's New Project window is built from it. The game's zip names the machine; the other sets a MAME game reads from go in the firmware slot, where every one is mounted under its own file name and found by the emulator.",
+  "slots": [
+    {
+      "id": "game",
+      "title": "slot.game.title",
+      "min": 1,
+      "max": 1,
+      "formats": [
+        "zip"
+      ],
+      "help": "slot.game.help"
+    },
+    {
+      "id": "firmware",
+      "title": "slot.firmware.title",
+      "min": 0,
+      "max": 32,
+      "formats": [
+        "zip"
+      ],
+      "help": "slot.firmware.help"
+    }
+  ]
+}

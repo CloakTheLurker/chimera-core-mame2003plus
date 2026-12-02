@@ -1,0 +1,192 @@
+#!/bin/sh
+# The core's test script: build both flavors and compare them.
+#
+# It runs the same frames through the native reference and through core.wbx
+# in miniBox, with the same controls pressed, and diffs what each says. Then
+# it saves and loads the whole machine around every frame (rerecord) and
+# carries one state into a new sandbox (session); each must land where the
+# straight run did.
+#
+# Content: M2K_TEST_GAME names a rom set in tests/roms-local (or a path);
+# without one the script builds a synthetic Pac-Man set whose ROMs are not the
+# real ones, so it proves the two builds agree and does not claim the game
+# plays. M2K_TEST_FIRMWARE is a folder of the other sets it reads from.
+#
+# usage: run-gate.sh [-m <miniBox dir>] [-j N]
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/.." && pwd)"
+mb="${MINIBOX_DIR:-}"
+jobs="$(nproc)"
+while getopts "m:j:" opt; do
+	case "$opt" in
+		m) mb="$OPTARG" ;;
+		j) jobs="$OPTARG" ;;
+		*) exit 2 ;;
+	esac
+done
+if [ -z "$mb" ]; then
+	for candidate in "$root/../chimera-common-minibox" "$root/../chimera/extern/chimera-common-minibox" "$root/../chimera-csx/extern/chimera-common-minibox" "$HOME/chimera/extern/chimera-common-minibox"; do
+		[ -d "$candidate" ] && { mb="$candidate"; break; }
+	done
+fi
+[ -n "$mb" ] && [ -d "$mb" ] || { echo "miniBox not found; pass -m <miniBox dir>" >&2; exit 1; }
+mb="$(cd "$mb" && pwd)"
+
+work="$root/tests/work"
+rm -rf "$work"
+mkdir -p "$work"
+pass=0
+fail=0
+skip=0
+
+ok() { pass=$((pass + 1)); echo "PASS  $1"; }
+bad() { fail=$((fail + 1)); echo "FAIL  $1"; [ $# -gt 1 ] && sed 's/^/      /' "$2" | head -40; }
+note() { skip=$((skip + 1)); echo "SKIP  $1"; }
+
+# ---- the panel and the patches are what the repository says -----------------
+if python3 "$here/gen-panel.py" --check; then ok "the panel files agree with panel.txt"; else bad "the panel files agree with panel.txt"; fi
+
+tmp="$work/patch-tree"
+mkdir -p "$tmp"
+git -C "$root/extern/mame2003-plus" archive HEAD | tar -x -C "$tmp"
+if sh "$here/apply-patches.sh" "$tmp" | grep -q "applied: all"; then
+	if sh "$here/apply-patches.sh" "$tmp" | grep -q "already applied: all"; then
+		ok "the patch series applies and says it is already applied"
+	else
+		bad "the patch series applies and says it is already applied"
+	fi
+else
+	bad "the patch series applies and says it is already applied"
+fi
+rm -rf "$tmp"
+
+# ---- both builds -----------------------------------------------------------
+if sh "$here/build-core.sh" native -m "$mb" -j "$jobs" > "$work/native-build.log" 2>&1; then
+	ok "the native reference builds"
+else
+	bad "the native reference builds" "$work/native-build.log"
+	echo "$pass passed, $fail failed, $skip skipped"
+	exit 1
+fi
+if sh "$here/build-core.sh" guest -m "$mb" -j "$jobs" > "$work/guest-build.log" 2>&1; then
+	ok "the sandbox core builds and is sandbox-clean"
+else
+	bad "the sandbox core builds and is sandbox-clean" "$work/guest-build.log"
+	echo "$pass passed, $fail failed, $skip skipped"
+	exit 1
+fi
+
+native="$root/build/native/run-native"
+wbx="$here/bin/core.wbx"
+runwbx="$here/bin/run-wbx"
+
+# ---- the machine -----------------------------------------------------------
+game="${M2K_TEST_GAME:-}"
+content="$work/content"
+mkdir -p "$content"
+if [ -n "$game" ]; then
+	if [ -f "$game" ]; then cp "$game" "$content/"; else cp "$root/tests/roms-local/$game" "$content/" 2>/dev/null || cp "$game" "$content/"; fi
+	base="$(basename "$game")"
+	real_game=1
+else
+	python3 "$root/tests/make-synthetic-rom.py" "$content" >/dev/null
+	base="puckman.zip"
+	real_game=0
+fi
+if [ -n "${M2K_TEST_FIRMWARE:-}" ] && [ -d "$M2K_TEST_FIRMWARE" ]; then
+	cp "$M2K_TEST_FIRMWARE"/*.zip "$content/" 2>/dev/null || true
+fi
+python3 - "$content" "$base" <<'PY'
+import json, sys
+json.dump({"game": [sys.argv[2]]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+
+frames=300
+opts="--frames $frames --report 30 --exercise"
+"$native" "$content" $opts > "$work/native.txt" 2> "$work/native.err"
+"$runwbx" "$wbx" "$content" $opts > "$work/wbx.txt" 2> "$work/wbx.err"
+if diff -u "$work/native.txt" "$work/wbx.txt" > "$work/diff.txt"; then
+	ok "the native reference and the sandbox agree, frame by frame ($frames frames)"
+else
+	bad "the native reference and the sandbox agree, frame by frame ($frames frames)" "$work/diff.txt"
+fi
+if [ "$real_game" = 1 ]; then
+	if grep -q "lag 0" "$work/wbx.txt" || ! grep -q "lag $frames" "$work/wbx.txt"; then
+		ok "the game read its controls on at least one frame"
+	else
+		bad "the game read its controls on at least one frame"
+	fi
+else
+	note "a real game read its controls: the synthetic set runs garbage, so it cannot"
+fi
+
+# ---- savestates: rerecord and session --------------------------------------
+"$runwbx" "$wbx" "$content" $opts --rerecord > "$work/wbx-rerecord.txt" 2> "$work/wbx-rerecord.err"
+if diff -u "$work/wbx.txt" "$work/wbx-rerecord.txt" > "$work/diff-rerecord.txt"; then
+	ok "save and load around every frame land where the straight run did"
+else
+	bad "save and load around every frame land where the straight run did" "$work/diff-rerecord.txt"
+fi
+"$runwbx" "$wbx" "$content" $opts --session > "$work/wbx-session.txt" 2> "$work/wbx-session.err"
+if diff -u "$work/wbx.txt" "$work/wbx-session.txt" > "$work/diff-session.txt"; then
+	ok "a state carried into a new sandbox lands where the straight run did"
+else
+	bad "a state carried into a new sandbox lands where the straight run did" "$work/diff-session.txt"
+fi
+
+# ---- the package -----------------------------------------------------------
+if sh "$here/build-package.sh" -m "$mb" -o "$work/cores" > "$work/package.log" 2>&1; then
+	ok "the package builds"
+	package="$work/cores/mame2003plus.chimeraCore"
+	if [ -f "$package" ]; then
+		if python3 - "$package" <<'PY'
+import json, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = set(z.namelist())
+for needed in ("core.wbx", "waterbox.config", "default_keybinds.json", "file_slots.json", "licenses/licenses.json"):
+    assert needed in names, needed
+cfg = json.loads(z.read("waterbox.config"))
+assert cfg["coreName"] == "MAME 2003-Plus", cfg.get("coreName")
+assert cfg["systemId"] == "ARCADE"
+assert cfg["romFile"] == "game"
+assert cfg["version"], "no version stamped"
+assert len(cfg["input"]["buttons"]) == 128, len(cfg["input"]["buttons"])
+assert len(cfg["input"]["axes"]) == 64, len(cfg["input"]["axes"])
+PY
+		then
+			ok "the package holds what a Chimera core package declares"
+		else
+			bad "the package holds what a Chimera core package declares"
+		fi
+	else
+		bad "the package builds"
+	fi
+else
+	bad "the package builds" "$work/package.log"
+fi
+
+# ---- Chimera's own contract tests, where the engine is built ---------------
+chimera="${CHIMERA_ROOT:-}"
+if [ -z "$chimera" ]; then
+	for candidate in "$root/../chimera-csx" "$root/../chimera"; do
+		[ -d "$candidate/build/dll" ] && { chimera="$candidate"; break; }
+	done
+fi
+if [ -n "$chimera" ] && [ -f "$chimera/build/tests/Chimera.Tests.Client.Common.exe" ] && command -v mono >/dev/null; then
+	if CHIMERA_CORES_DIR="$work/cores" LD_LIBRARY_PATH="$chimera/build/dll:$chimera/build" \
+		mono "$chimera/build/tests/Chimera.Tests.Client.Common.exe" \
+		--filter "FullyQualifiedName~InstalledCorePackagesTests|FullyQualifiedName~MnemonicUniquenessTests" \
+		> "$work/contract.txt" 2>&1; then
+		ok "Chimera's package contract tests pass"
+	else
+		bad "Chimera's package contract tests pass" "$work/contract.txt"
+	fi
+else
+	note "Chimera's package contract tests: no built test runner (build Chimera with mono support)"
+fi
+
+echo
+echo "$pass passed, $fail failed, $skip skipped"
+[ "$fail" -eq 0 ]
