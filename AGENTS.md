@@ -35,7 +35,9 @@ pinned commit, and every change is a numbered patch in `patches/`.
 - `waterbox/run-gate.sh` - the test script.
 - `tests/make-synthetic-rom.py` - a Pac-Man rom set whose contents are not
   the real ROMs, for a test that needs no copyrighted file.
-- `tests/roms-local/` - where a real rom set goes (ignored by git).
+- `tests/roms-local/` - where a real rom set goes (ignored by git), with a
+  folder per game for its CHD images; `tests/work/` - the test script's work
+  folder (ignored).
 - `build/`, `waterbox/bin/` - build output (ignored by git).
 
 ## Build and test

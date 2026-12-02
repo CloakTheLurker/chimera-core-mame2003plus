@@ -69,6 +69,12 @@ MAME expects and contents that are not the real ROMs: MAME loads it with
 checksum warnings and runs garbage. That proves the native reference and the
 sandbox are the same machine; it does not prove Pac-Man plays.
 
+With rom sets in `tests/roms-local/` the script also runs ten of them in both
+flavors: pacman, puckman, cclimber, centiped, commando, outrun, nemesis, 1941,
+nbajam and biofreak (a CHD). A CHD is read from the folder root, as a project's
+disc slot mounts it. The script also changes two of Pac-Man's dip switches and
+checks that the run changes and both flavors change the same way.
+
 Chimera's own contract tests run when a built test runner is found:
 
 ```sh
