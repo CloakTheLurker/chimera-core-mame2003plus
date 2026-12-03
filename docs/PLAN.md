@@ -154,12 +154,13 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `df89c8f` is 10,053,043
   bytes, SHA-1 `72c22ff122bad0b6e249fe22d39792d9d3d20250`.
-- The test script: 38 passed, 0 failed, 0 skipped with the real
+- The test script: 40 passed, 0 failed, 0 skipped with the real
   `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
-  and skips the "read its controls" leg. The local list has 15 games. One leg
+  and skips the "read its controls" leg. The local list has 16 games. One leg
   removes a required ROM from Puckman and checks that the error says the set is
   incomplete and the log names the file; another checks the copyright warning
-  is in the log.
+  is in the log; another turns Gunbird's Service Mode on and checks the
+  sandbox follows.
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -275,19 +276,27 @@ lacks `opr14742.bin`, `opr14743.bin` and `315-5724.bin`; `vr.zip` lacks
 core. `sengoku3.zip` was still being copied during the first attempt and
 looked incomplete; the settled file loads.
 
-The test script's local list now has 15 games: the ten before plus 1944u, ket,
-kf2k3bl, progear and sengoku3.
+**gunbird** offered every switch but Service Mode. MAME's `PORT_SERVICE`
+writes its F2 key into an extension entry between the switch's name and its
+Off/On settings; the driver's scan stopped at that entry, found no settings and
+dropped the switch. The scan steps over it now. Service Mode is a setting named
+`dip.Service Mode`; On reaches the operator menu, and native and sandbox agree
+at 600 frames.
 
-The test script on this run: 38 passed, 0 failed, 0 skipped. The main machine
+The test script's local list now has 16 games: the ten before plus 1944u, ket,
+kf2k3bl, progear, sengoku3 and gunbird.
+
+The test script on this run: 40 passed, 0 failed, 0 skipped. The main machine
 leg ran the real `tests/roms-local/puckman.zip`; a runner without that file
 uses the synthetic set instead and skips its input check. One leg removes a
 required ROM and checks that the error says the set is incomplete and the log
-names the file; another checks the copyright warning is in the log. Chimera's
-26 package contract tests pass against the package.
+names the file; another checks the copyright warning is in the log; another
+turns Gunbird's Service Mode on. Chimera's 26 package contract tests pass
+against the package.
 
 ## Not done
 
-- 34 of the 37 local sets load; `tekken`, `vf` and `vr` are incomplete or carry
+- 35 of the 38 local sets load; `tekken`, `vf` and `vr` are incomplete or carry
   another version's program (above). A set whose BIOS must be mounted
   separately (a `neogeo.zip` beside a game) was not tried; the two Neo Geo sets
   here carry their BIOS inside the game's own zip.

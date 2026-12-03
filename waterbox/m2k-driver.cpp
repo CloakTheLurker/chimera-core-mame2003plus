@@ -695,7 +695,13 @@ void BuildDips(const struct GameDriver *driver)
 			sw.key = "dip." + sw.name + " #" + std::to_string(n);
 		}
 		const uint16_t current = uint16_t(in->default_value & in->mask);
-		for (const InputPortTiny *setting = in + 1; (setting->type & ~IPF_MASK) == IPT_DIPSWITCH_SETTING; setting++)
+		/* PORT_SERVICE puts its key in an extension entry between the name and
+		 * its settings. The allocated input table folds that key into the
+		 * input's sequence, but the driver's own table still has it, so the
+		 * scan has to step over it or the switch looks empty and is dropped. */
+		const InputPortTiny *setting = in + 1;
+		if ((setting->type & ~IPF_MASK) == IPT_EXTENSION) setting++;
+		for (; (setting->type & ~IPF_MASK) == IPT_DIPSWITCH_SETTING; setting++)
 		{
 			sw.labels.push_back(setting->name ? setting->name : "");
 			sw.values.push_back(uint16_t(setting->default_value & in->mask));

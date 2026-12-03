@@ -152,7 +152,7 @@ if [ -d "$real" ] && [ -n "$(ls "$real"/*.zip 2>/dev/null)" ]; then
 	for d in "$real"/*/; do
 		[ -d "$d" ] && cp "$d"/*.chd "$rooms/" 2>/dev/null || true
 	done
-	games="pacman puckman cclimber centiped commando outrun nemesis 1941 nbajam biofreak 1944u ket kf2k3bl progear sengoku3"
+	games="pacman puckman cclimber centiped commando outrun nemesis 1941 nbajam biofreak 1944u ket kf2k3bl progear sengoku3 gunbird"
 	ran=0
 	for g in $games; do
 		[ -f "$rooms/$g.zip" ] || { note "real game $g: not in tests/roms-local"; continue; }
@@ -221,6 +221,29 @@ PY
 			ok "a dip switch changes the machine, and the sandbox follows"
 		else
 			bad "a dip switch changes the machine, and the sandbox follows"
+		fi
+	fi
+	# PORT_SERVICE puts its key in an extension entry between the switch and
+	# its settings; the switch must still be offered, and turning it on must
+	# change the machine
+	if [ -f "$rooms/gunbird.zip" ]; then
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"game": ["gunbird.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		dips=$(timeout 120 "$native" "$rooms" --frames 0 --list-dips 2>/dev/null)
+		d0=$(timeout 240 "$native" "$rooms" --frames 600 --report 600 2>/dev/null)
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"dip.Service Mode": "On"}, open(sys.argv[1] + "/settings", "w"))
+PY
+		d1=$(timeout 240 "$native" "$rooms" --frames 600 --report 600 2>/dev/null)
+		d2=$(timeout 240 "$runwbx" "$wbx" "$rooms" --frames 600 --report 600 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if echo "$dips" | grep -q "dip.Service Mode=Off" && [ -n "$d0" ] && [ "$d0" != "$d1" ] && [ "$d1" = "$d2" ]; then
+			ok "gunbird's Service Mode is a machine setting, and the sandbox follows it"
+		else
+			bad "gunbird's Service Mode is a machine setting, and the sandbox follows it"
 		fi
 	fi
 	# a trackball, a spinner and an analog handlebar: the axis is part of the
