@@ -34,8 +34,8 @@ core for both Chimera upstream and Chimera CSX 1.6.0.
    may not call itself MAME. The package is therefore declared
    non-commercial. Two clauses shape the code: the startup information
    screens may not be removed, and ROM verification may not be changed. This
-   core keeps the text (the copyright warning is in the Log Window by the
-   owner's decision, patch 0007) and does not touch verification.
+   core keeps the text (the copyright warning is in the core log by the owner's
+   decision, patch 0007) and does not touch verification.
 3. **One thread on one clock?** Yes. The libretro core runs its machine in one
    turn per frame and has no frontend thread. It is built with
    `HAVE_THREADS=0`; the threaded ST-V video bands and the MIPS/ADSP/SH
@@ -93,7 +93,7 @@ MAME 2003-Plus's core options are read through the frontend's settings map.
 The driver pins what a reproducible run needs: no frameskip, 48 kHz stereo,
 no recompiler, no thread, no remapping UI, no hiscore autosave, no file
 subfolders, and the X-Y device the game calls for. The owner moved the startup
-copyright warning to the Log Window: the driver enables `skip_disclaimer` and
+copyright warning to the core log: the driver enables `skip_disclaimer` and
 patch 0007 writes the same text at warning level. This is a deliberate
 exception to MAME 2003-Plus's wish that its startup information screens stay;
 the text is still shown. The game problem warnings (`skip_warnings`) are not
@@ -152,10 +152,11 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `416272b` is 10,051,666
   bytes, SHA-1 `1ff80b2f89cf578faa51c82923a9b8940460439a`.
-- The test script: 32 passed, 0 failed, 0 skipped with the real
+- The test script: 33 passed, 0 failed, 0 skipped with the real
   `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
   and skips the "read its controls" leg. One leg removes a required ROM from
-  Puckman and checks that the failure names it in the log.
+  Puckman and checks that the error says the set is incomplete and the log
+  names the file; another checks the copyright warning is in the log.
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -246,11 +247,12 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 32 passed, 0 failed, 0 skipped. The main machine
+The test script on this run: 33 passed, 0 failed, 0 skipped. The main machine
 leg ran the real `tests/roms-local/puckman.zip`; a runner without that file
 uses the synthetic set instead and skips its input check. One leg removes a
-required ROM and checks that the log names it. Chimera's 26 package contract
-tests pass against the package.
+required ROM and checks that the error says the set is incomplete and the log
+names the file; another checks the copyright warning is in the log. Chimera's
+26 package contract tests pass against the package.
 
 ## Not done
 

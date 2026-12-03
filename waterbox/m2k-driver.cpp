@@ -841,8 +841,13 @@ int m2k_init(void)
 	if (!retro_load_game(&info))
 	{
 		/* MAME's own words: a file it could not find, a machine it could not
-		 * build. The message a person reads is that text. */
-		s_error = s_log.empty() ? std::string("error.load_failed") : s_log;
+		 * build. An incomplete set is the common case and its full log runs to
+		 * pages, which the error window cannot hold; the person gets one
+		 * sentence, and the core log keeps the file names. */
+		if (s_log.find("Required files are missing") != std::string::npos)
+			s_error = "This rom set is incomplete: a file MAME 2003-Plus requires is missing.";
+		else
+			s_error = s_log.empty() ? std::string("error.load_failed") : s_log;
 		return 0;
 	}
 

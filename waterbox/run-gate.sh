@@ -136,6 +136,11 @@ if [ "$real_game" = 1 ]; then
 else
 	note "a real game read its controls: the synthetic set runs garbage, so it cannot"
 fi
+if grep -q "Copyright Warning" "$work/native.err" && grep -q "Copyright Warning" "$work/wbx.err"; then
+	ok "the copyright warning is in the core log, not on the picture"
+else
+	bad "the copyright warning is in the core log, not on the picture" "$work/wbx.err"
+fi
 
 # ---- real games, where the local folder has them --------------------------
 real="$root/tests/roms-local"
@@ -191,10 +196,10 @@ json.dump({"game": ["puckman.zip"]}, open(sys.argv[1] + "/slots", "w"))
 json.dump({}, open(sys.argv[1] + "/settings", "w"))
 PY
 		timeout 120 "$runwbx" "$wbx" "$short" --frames 1 --report 1 >/dev/null 2> "$work/short.err"
-		if grep -q "82s123.7f" "$work/short.err" && grep -q "NOT FOUND" "$work/short.err" && grep -q "Required files are missing" "$work/short.err"; then
-			ok "an incomplete set fails, and the log names the missing file"
+		if grep -q "82s123.7f" "$work/short.err" && grep -q "NOT FOUND" "$work/short.err" && grep -q "Required files are missing" "$work/short.err" && grep -q "This rom set is incomplete" "$work/short.err"; then
+			ok "an incomplete set fails, the error says so, and the log names the missing file"
 		else
-			bad "an incomplete set fails, and the log names the missing file" "$work/short.err"
+			bad "an incomplete set fails, the error says so, and the log names the missing file" "$work/short.err"
 		fi
 	fi
 	# a dip switch is part of the machine: changing it changes the run, and
