@@ -144,10 +144,11 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   project and ran 60 frames through the same package.
 - Chimera's package contract tests against the package: 26 passed, 0 failed
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
-- The package is one deterministic zip; the build of `df9a0db` is 10,051,949
-  bytes, SHA-1 `35441aa2f3282c321bbd7d18cee42893e9dcf110`.
-- The test script: 29 passed, 0 failed, 1 skipped (the synthetic set cannot
-  show a real game reading its controls).
+- The package is one deterministic zip; the build of `60c0f36` is 10,051,952
+  bytes, SHA-1 `dc103a35d7dbef991c32f6ed2ea497f657570479`.
+- The test script: 29 passed, 0 failed, 2 skipped (the synthetic set cannot
+  show a real game reading its controls, and OutRun's song screen did not
+  change its song).
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -238,9 +239,10 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 29 passed, 0 failed, 1 skipped (the synthetic set
-cannot show a real game reading its controls). Chimera's 26 package contract
-tests pass against the package.
+The test script on this run: 29 passed, 0 failed, 2 skipped (the synthetic set
+cannot show a real game reading its controls, and OutRun's song screen did not
+change its song). Chimera's 26 package contract tests pass against the
+package.
 
 ## Not done
 
