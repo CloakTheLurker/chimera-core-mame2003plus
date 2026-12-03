@@ -146,9 +146,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `60c0f36` is 10,051,952
   bytes, SHA-1 `dc103a35d7dbef991c32f6ed2ea497f657570479`.
-- The test script: 29 passed, 0 failed, 2 skipped (the synthetic set cannot
-  show a real game reading its controls, and OutRun's song screen did not
-  change its song).
+- The test script: 30 passed, 0 failed, 1 skipped (the synthetic set cannot
+  show a real game reading its controls).
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -212,11 +211,11 @@ machine, with the same run in both flavors:
 **OutRun**, with its own sequence: coin, turn the wheel right to select the
 song, start, wait for the countdown, then drive. MAME names this machine's
 steering wheel a **paddle** (patch 0006), so the test turns `P1 Mouse X`; the
-accelerator is `P1 Button 1`. The sequence reaches the song screen, the start
-line and then the road: the car drives and the wheel turns it, and the sandbox
-gives the same change. The wheel turn on the song screen did not change the
-song in this `outrun.zip` (the World set) — the screen stayed on "Passing
-Breeze" — so that step is not proved.
+accelerator is `P1 Button 1`. The wheel is **held through Start**: that is
+when the game latches the song, and the music changes — the screen text stays
+on "Passing Breeze", so the music is the proof. The sequence then reaches the
+start line and the road: the car drives, the wheel turns it, and the sandbox
+gives the same song and the same drive.
 
 Terminator 2 was used for the light-gun test first and replaced with Lethal
 Justice: the core asks Terminator 2's gun for its X/Y and trigger and receives
@@ -239,17 +238,16 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 29 passed, 0 failed, 2 skipped (the synthetic set
-cannot show a real game reading its controls, and OutRun's song screen did not
-change its song). Chimera's 26 package contract tests pass against the
-package.
+The test script on this run: 30 passed, 0 failed, 1 skipped (the synthetic set
+cannot show a real game reading its controls). Chimera's 26 package contract
+tests pass against the package.
 
 ## Not done
 
 - Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
   BIOS-dependent set was tried.
-- OutRun's song-selection step did not change the song in this `outrun.zip`
-  (World set); the driving wheel (a paddle) and the accelerator are proved.
+- OutRun's song-selection proof is the music, not the screen text: the radio
+  display does not update before Start in this `outrun.zip` (World set).
 - Terminator 2 is not used: its picture is broken in MAME 2003-Plus, whose gun
   support is incomplete. Lethal Justice is the light-gun proof.
 - The peripherals were driven as axis values, not with a physical mouse, gun
