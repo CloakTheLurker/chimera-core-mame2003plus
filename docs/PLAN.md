@@ -145,8 +145,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `df9a0db` is 10,051,949
   bytes, SHA-1 `35441aa2f3282c321bbd7d18cee42893e9dcf110`.
-- The test script: 27 passed, 0 failed, 2 skipped (the synthetic set cannot
-  show a real game reading its controls; Terminator 2's picture is broken).
+- The test script: 29 passed, 0 failed, 1 skipped (the synthetic set cannot
+  show a real game reading its controls).
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -205,13 +205,20 @@ machine, with the same run in both flavors:
 | Centipede | trackball (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
 | Tempest | spinner (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
 | Paperboy | analog handlebar (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
+| Lethal Justice | light gun (`P1 Lightgun X/Y`, `P1 Button 1`) | free play, trigger to start, aim changes the machine; native == sandbox |
 
-An analog wheel (OutRun) is declared as `P1 Mouse X/Y` but the game did not
-change its run in the start screen; it is not proved. Terminator 2's light gun
-is wired (the core asks for the gun's X/Y and the trigger, and receives them),
-but MAME 2003-Plus's own Terminator 2 picture is broken and its gun support is
-incomplete upstream, so no game was shown to aim. One axis of one game is not
-the whole story: these are the harness's axis values, not a physical mouse.
+**OutRun**, with its own sequence: coin, start, turn the wheel right, start,
+wait for the countdown, then drive. Its accelerator is `P1 Button 1` (the
+libretro port maps the pedal there), and the wheel turns the car: the picture
+changes when the wheel is turned while driving, and the sandbox gives the same
+change. The wheel turn on the song screen did not change the music in this
+`outrun.zip` (the World set), so the song-selection step is not proved.
+
+Terminator 2 was used for the light-gun test first and replaced with Lethal
+Justice: the core asks Terminator 2's gun for its X/Y and trigger and receives
+them, but its picture is broken in MAME 2003-Plus and its gun support is
+incomplete upstream. The peripherals are the harness's axis values, not a
+physical mouse or gun.
 
 **Speed**, 3000 frames from boot, no throttle, on this 8-core machine. The
 figures are frames a second, startup included; the guest is miniBox.
@@ -228,18 +235,20 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 27 passed, 0 failed, 2 skipped. Chimera's 26
-package contract tests pass against the package.
+The test script on this run: 29 passed, 0 failed, 1 skipped (the synthetic set
+cannot show a real game reading its controls). Chimera's 26 package contract
+tests pass against the package.
 
 ## Not done
 
 - Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
   BIOS-dependent set was tried.
-- A light-gun game was not shown to play: Terminator 2's picture is broken in
-  MAME 2003-Plus, whose gun support is incomplete. The gun's X/Y and trigger
-  are declared and reach the core.
-- OutRun's analog wheel did not change the run in the start screen, and the
-  peripherals were driven as axis values, not with a physical mouse or wheel.
+- OutRun's song-selection step did not change the music in this `outrun.zip`
+  (World set); the driving wheel and the accelerator are proved.
+- Terminator 2 is not used: its picture is broken in MAME 2003-Plus, whose gun
+  support is incomplete. Lethal Justice is the light-gun proof.
+- The peripherals were driven as axis values, not with a physical mouse, gun
+  or wheel.
 - BioFreak runs below 60 frames a second (see the table); the recompiler is
   not built.
 - A movie recorded from the project was not replayed in a new process through

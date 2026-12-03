@@ -202,9 +202,43 @@ PY
 	[ -f "$rooms/centiped.zip" ] && peripheral centiped 4 20000
 	[ -f "$rooms/tempest.zip" ] && peripheral tempest 4 3000
 	[ -f "$rooms/paperboy.zip" ] && peripheral paperboy 4 3000 --press 5:20:5 --press 4:40:5
-	# the light gun's aim is queried by the core, but MAME 2003-Plus's own
-	# Terminator 2 video is not usable (its gun support is incomplete upstream)
-	[ -f "$rooms/term2.zip" ] && note "light gun: term2's picture is broken in MAME 2003-Plus; the aim is wired but not shown to change a game"
+	# the light gun: free play, then a trigger to start; the aim is part of
+	# the machine
+	if [ -f "$rooms/lethalj.zip" ]; then
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"game": ["lethalj.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({"dip.Coinage": "Free Play"}, open(sys.argv[1] + "/settings", "w"))
+PY
+		gun="--press 6:400:5 --press 6:600:5 --press 6:900:5"
+		g0=$(timeout 240 "$native" "$rooms" --frames 1200 --report 1200 $gun 2>/dev/null)
+		g1=$(timeout 240 "$native" "$rooms" --frames 1200 --report 1200 $gun --axis 6:25000:800:200 --axis 7:12000:800:200 2>/dev/null)
+		g2=$(timeout 240 "$runwbx" "$wbx" "$rooms" --frames 1200 --report 1200 $gun --axis 6:25000:800:200 --axis 7:12000:800:200 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if [ -n "$g0" ] && [ "$g0" != "$g1" ] && [ "$g1" = "$g2" ]; then
+			ok "real game lethalj: the light gun aims, and the sandbox follows"
+		else
+			bad "real game lethalj: the light gun aims, and the sandbox follows"
+		fi
+	else
+		note "light gun: lethalj.zip is not in tests/roms-local"
+	fi
+	# OutRun: coin, start, wheel, start, wait for the countdown, then drive
+	if [ -f "$rooms/outrun.zip" ]; then
+		python3 - "$rooms" <<'PY'
+import json, sys
+json.dump({"game": ["outrun.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		seq="--press 5:20:5 --press 4:60:5 --axis 4:3000:100:20 --press 4:560:5 --press 6:800:300"
+		o0=$(timeout 240 "$native" "$rooms" --frames 1100 --report 1100 $seq 2>/dev/null)
+		o1=$(timeout 240 "$native" "$rooms" --frames 1100 --report 1100 $seq --axis 4:3000:1000:30 2>/dev/null)
+		o2=$(timeout 240 "$runwbx" "$wbx" "$rooms" --frames 1100 --report 1100 $seq --axis 4:3000:1000:30 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
+		if [ -n "$o0" ] && [ "$o0" != "$o1" ] && [ "$o1" = "$o2" ]; then
+			ok "real game outrun: coin, start, wheel, start, wait, drive; the wheel turns the car"
+		else
+			bad "real game outrun: coin, start, wheel, start, wait, drive; the wheel turns the car"
+		fi
+	fi
 	# NVRAM: write it out, put it back, and both builds run the same machine
 	if [ -f "$rooms/nbajam.zip" ]; then
 		rm -rf "$work/save1" "$work/save2"

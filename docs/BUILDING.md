@@ -74,8 +74,9 @@ flavors: pacman, puckman, cclimber, centiped, commando, outrun, nemesis, 1941,
 nbajam and biofreak (a CHD). A CHD is read from the folder root, as a project's
 disc slot mounts it. It also changes two of Pac-Man's dip switches, drives a
 trackball (Centipede), a spinner (Tempest) and an analog handlebar (Paperboy)
-through their axes, and writes NBA Jam's NVRAM out, puts it back and compares
-the round trip.
+through their axes, plays Lethal Justice with a light gun, drives OutRun after
+its coin/start/wheel/start sequence, and writes NBA Jam's NVRAM out, puts it
+back and compares the round trip.
 
 `tests/speed.sh [frames] [game...]` prints frames a second for both flavors;
 without arguments it measures pacman, outrun, nbajam, biofreak and primrage
