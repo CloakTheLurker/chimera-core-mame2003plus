@@ -123,6 +123,8 @@ covers them.
 | 0004 | A hard disk's changes go to MAME's differencing image in memory, not a file beside the CHD. The sandbox has no writable folder; what a game writes is part of its savestate. |
 | 0005 | NVRAM is a RAM file: a write replaces the stored copy, a read begins from it. The sandbox has no writable file, and a game's bootstrap (a built-in first NVRAM image) needs the same path. |
 | 0006 | OutRun's steering wheel is a paddle, as MAME names it, not an analog stick. Both OutRun and Turbo OutRun carry the same wheel. |
+| 0007 | The startup copyright warning is a warning-level line in the core log when the picture skips it. The owner asked for it; the text is still shown. |
+| 0008 | Every region MAME does not erase is cleared, not only those up to 4 MB. A larger region otherwise carries the host allocator's bytes, which the native reference and the sandbox do not share. |
 
 ## Measured
 
@@ -152,11 +154,12 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `322e60b` is 10,053,155
   bytes, SHA-1 `4749cfd76a0f223f13fed7bfac8155f460d1e02b`.
-- The test script: 33 passed, 0 failed, 0 skipped with the real
+- The test script: 38 passed, 0 failed, 0 skipped with the real
   `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
-  and skips the "read its controls" leg. One leg removes a required ROM from
-  Puckman and checks that the error says the set is incomplete and the log
-  names the file; another checks the copyright warning is in the log.
+  and skips the "read its controls" leg. The local list has 15 games. One leg
+  removes a required ROM from Puckman and checks that the error says the set is
+  incomplete and the log names the file; another checks the copyright warning
+  is in the log.
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -247,7 +250,35 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 33 passed, 0 failed, 0 skipped. The main machine
+### 2026-12-02: eight more sets, and a region MAME left uninitialised
+
+Eight sets were added to `tests/roms-local`: 1944u, ket, kf2k3bl, progear,
+sengoku3, tekken, vf and vr. Five load and play, with the same RAM, picture and
+audio digests in both flavors: 1944u (CPS2), ket (Cave PGM), kf2k3bl (a Neo
+Geo bootleg that carries its own BIOS), progear (CPS2) and sengoku3 (Neo Geo,
+with the BIOS files inside the set). Each was run for 300 frames with controls
+pressed and its last picture dumped and read.
+
+**ket first disagreed.** Its picture and sound were identical in native and
+sandbox, but its RAM digest was not, at frame 30 and every frame after. The
+difference was in `sound1`, an 8 MB region; MAME clears a region only up to
+4 MB and leaves the rest as the host allocator gave it. The two hosts do not
+share an allocator, so the region's untouched tail differed. This is patch
+0008: every region MAME does not ask to erase is cleared. With it, ket agrees
+in both flavors. This is the fault class the digest exists to find.
+
+Three sets do not load, and each says so: `tekken.zip` carries the Tekken
+(Asia, TE4/VER.C) program (`te4verc`) under the name of the World set
+(`te2verc`), and `c76.bin` from the `namcoc76` device set is absent; `vf.zip`
+lacks `opr14742.bin`, `opr14743.bin` and `315-5724.bin`; `vr.zip` lacks
+`opr14742.bin`, `opr14743.bin` and `315-5573.bin`. Those are content, not the
+core. `sengoku3.zip` was still being copied during the first attempt and
+looked incomplete; the settled file loads.
+
+The test script's local list now has 15 games: the ten before plus 1944u, ket,
+kf2k3bl, progear and sengoku3.
+
+The test script on this run: 38 passed, 0 failed, 0 skipped. The main machine
 leg ran the real `tests/roms-local/puckman.zip`; a runner without that file
 uses the synthetic set instead and skips its input check. One leg removes a
 required ROM and checks that the error says the set is incomplete and the log
@@ -256,8 +287,10 @@ names the file; another checks the copyright warning is in the log. Chimera's
 
 ## Not done
 
-- Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
-  BIOS-dependent set was tried.
+- 34 of the 37 local sets load; `tekken`, `vf` and `vr` are incomplete or carry
+  another version's program (above). A set whose BIOS must be mounted
+  separately (a `neogeo.zip` beside a game) was not tried; the two Neo Geo sets
+  here carry their BIOS inside the game's own zip.
 - OutRun's song-selection proof is the music, not the screen text: the radio
   display does not update before Start in this `outrun.zip` (World set).
 - Terminator 2 is not used: its picture is broken in MAME 2003-Plus, whose gun

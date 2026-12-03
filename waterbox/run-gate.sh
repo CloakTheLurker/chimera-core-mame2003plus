@@ -152,7 +152,7 @@ if [ -d "$real" ] && [ -n "$(ls "$real"/*.zip 2>/dev/null)" ]; then
 	for d in "$real"/*/; do
 		[ -d "$d" ] && cp "$d"/*.chd "$rooms/" 2>/dev/null || true
 	done
-	games="pacman puckman cclimber centiped commando outrun nemesis 1941 nbajam biofreak"
+	games="pacman puckman cclimber centiped commando outrun nemesis 1941 nbajam biofreak 1944u ket kf2k3bl progear sengoku3"
 	ran=0
 	for g in $games; do
 		[ -f "$rooms/$g.zip" ] || { note "real game $g: not in tests/roms-local"; continue; }

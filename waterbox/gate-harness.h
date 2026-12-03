@@ -14,6 +14,7 @@
  *          --list-dips         print the game's dip switches and their values
  *          --list-axes         print the game's axes: the declared range, the
  *                              machine's own, and what its ends give the machine
+ *          --list-domains      print each memory domain's name, size and digest
  *          --dump-domain NAME FILE   write a memory domain after the run
  *          --vid-out FILE      the last picture: "W H\n" then BGRA rows
  *          --savedata-out DIR  the game's save data after the run, a file each
@@ -69,6 +70,7 @@ struct gate_opts
 	int listPanel;
 	int listDips;
 	int listAxes;
+	int listDomains;
 	const char *dumpDomain, *dumpPath;
 	const char *vidOut;
 	const char *savedataOut;
@@ -122,6 +124,7 @@ static int gate_parse_opts(int argc, char **argv, int first, struct gate_opts *o
 		else if (!strcmp(argv[i], "--list-panel")) o->listPanel = 1;
 		else if (!strcmp(argv[i], "--list-dips")) o->listDips = 1;
 		else if (!strcmp(argv[i], "--list-axes")) o->listAxes = 1;
+		else if (!strcmp(argv[i], "--list-domains")) o->listDomains = 1;
 		else if (!strcmp(argv[i], "--dump-domain") && i + 2 < argc) { o->dumpDomain = argv[++i]; o->dumpPath = argv[++i]; }
 		else if (!strcmp(argv[i], "--vid-out") && i + 1 < argc) o->vidOut = argv[++i];
 		else if (!strcmp(argv[i], "--savedata-out") && i + 1 < argc) o->savedataOut = argv[++i];
@@ -199,6 +202,13 @@ static int gate_run(const struct gate_core *c, const struct gate_opts *o)
 		fputs(c->describe(), stdout);
 	if (o->listAxes && c->describe_axes)
 		fputs(c->describe_axes(), stdout);
+	if (o->listDomains)
+	{
+		for (int i = 0; i < c->domain_count(); i++)
+			printf("domain %d %s %lld %016llx\n", i, c->domain_name(i),
+				(long long)c->domain_size(i),
+				(unsigned long long)gate_fnv(0, c->domain_ptr(i), (size_t)c->domain_size(i)));
+	}
 	uint8_t held[GATE_MAX_BUTTONS] = {0};
 	long lag = 0;
 	for (long f = 1; f <= o->frames; f++)
