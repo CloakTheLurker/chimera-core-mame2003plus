@@ -124,8 +124,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
 - MAME 2003-Plus at `86b12a8` (2026-12-02) builds with gcc and with miniBox's
   musl toolchain. A build from nothing is about five minutes each; the guest
   is sandbox-clean (`check-wbx.sh`).
-- The archive is 69,202,196 bytes natively and 66,809,652 bytes for the guest.
-  `core.wbx` is 39,865,824 bytes (38.0 MiB); the native runner is 37,403,104
+- The archive is 69,204,282 bytes natively and 66,812,122 bytes for the guest.
+  `core.wbx` is 39,909,080 bytes (38.1 MiB); the native runner is 37,438,584
   bytes.
 - The panel is 128 buttons and 64 axes: eight players of sixteen buttons and
   eight axes each.
@@ -143,8 +143,10 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   project and ran 60 frames through the same package.
 - Chimera's package contract tests against the package: 26 passed, 0 failed
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
-- The package is one deterministic zip; the build of `74a50bb` is 10,045,103
-  bytes, SHA-1 `c566b79f524b6ad883e49593530f8c474c8d84e8`.
+- The package is one deterministic zip; the build of `df9a0db` is 10,051,949
+  bytes, SHA-1 `35441aa2f3282c321bbd7d18cee42893e9dcf110`.
+- The test script: 27 passed, 0 failed, 2 skipped (the synthetic set cannot
+  show a real game reading its controls; Terminator 2's picture is broken).
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -225,6 +227,9 @@ figures are frames a second, startup included; the guest is miniBox.
 Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
+
+The test script on this run: 27 passed, 0 failed, 2 skipped. Chimera's 26
+package contract tests pass against the package.
 
 ## Not done
 
