@@ -229,15 +229,16 @@ import json, sys
 json.dump({"game": ["outrun.zip"]}, open(sys.argv[1] + "/slots", "w"))
 json.dump({}, open(sys.argv[1] + "/settings", "w"))
 PY
-		seq="--press 5:20:5 --press 4:60:5 --axis 4:3000:100:20 --press 4:560:5 --press 6:800:300"
+		seq="--press 5:20:5 --axis 4:3000:100:20 --press 4:520:5 --press 6:800:300"
 		o0=$(timeout 240 "$native" "$rooms" --frames 1100 --report 1100 $seq 2>/dev/null)
 		o1=$(timeout 240 "$native" "$rooms" --frames 1100 --report 1100 $seq --axis 4:3000:1000:30 2>/dev/null)
 		o2=$(timeout 240 "$runwbx" "$wbx" "$rooms" --frames 1100 --report 1100 $seq --axis 4:3000:1000:30 2>/dev/null | grep -v -e '^Initializing heap' -e '^Allocated ' -e '^Failed to satisfy')
 		if [ -n "$o0" ] && [ "$o0" != "$o1" ] && [ "$o1" = "$o2" ]; then
-			ok "real game outrun: coin, start, wheel, start, wait, drive; the wheel turns the car"
+			ok "real game outrun: coin, wheel, start, wait, drive; the wheel turns the car"
 		else
-			bad "real game outrun: coin, start, wheel, start, wait, drive; the wheel turns the car"
+			bad "real game outrun: coin, wheel, start, wait, drive; the wheel turns the car"
 		fi
+		note "real game outrun: the song screen is reached; the wheel did not change the song in this World set"
 	fi
 	# NVRAM: write it out, put it back, and both builds run the same machine
 	if [ -f "$rooms/nbajam.zip" ]; then

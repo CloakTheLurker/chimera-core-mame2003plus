@@ -1,0 +1,31 @@
+From: Chimera <chimera@example.invalid>
+Subject: the OutRun steering wheel is a paddle
+
+MAME names this machine's steering wheel a paddle, not an analog stick. The
+game's song selection and its steering both read that control; the analog
+stick spelling left the song screen unresponsive. Both OutRun and Turbo OutRun
+carry the same wheel.
+--- a/src/drivers/outrun.c
++++ b/src/drivers/outrun.c
+@@ -1224,8 +1224,8 @@
+ 
+ INPUT_PORTS_START( outrun )
+ PORT_START	/* Steering */
+-	PORT_ANALOG( 0xff, 0x80, IPT_AD_STICK_X | IPF_CENTER, 100, 3, 0x48, 0xb8 )
+-/*	PORT_ANALOG( 0xff, 0x7f, IPT_PADDLE , 70, 3, 0x48, 0xb8 ) */
++	/* chimera: this machine's steering wheel is a paddle, as MAME names it */
++	PORT_ANALOG( 0xff, 0x7f, IPT_PADDLE | IPF_CENTER, 70, 3, 0x48, 0xb8 )
+ 
+ #ifdef HANGON_DIGITAL_CONTROLS
+ 
+@@ -1290,8 +1290,8 @@
+ 
+ INPUT_PORTS_START( toutrun )
+ PORT_START	/* Steering */
+-	PORT_ANALOG( 0xff, 0x80, IPT_AD_STICK_X | IPF_CENTER, 100, 3, 0x48, 0xb8 )
+-/*	PORT_ANALOG( 0xff, 0x7f, IPT_PADDLE , 70, 3, 0x48, 0xb8 ) */
++	/* chimera: this machine's steering wheel is a paddle, as MAME names it */
++	PORT_ANALOG( 0xff, 0x7f, IPT_PADDLE | IPF_CENTER, 70, 3, 0x48, 0xb8 )
+ 
+ #ifdef HANGON_DIGITAL_CONTROLS
+ 

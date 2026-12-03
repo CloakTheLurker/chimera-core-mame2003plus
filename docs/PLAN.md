@@ -116,6 +116,7 @@ covers them.
 | 0003 | A static archive carries libretro-common. `STATIC_LINKING=1` leaves those files out because RetroArch supplies them; `CHIMERA_CORE=1` asks for them. |
 | 0004 | A hard disk's changes go to MAME's differencing image in memory, not a file beside the CHD. The sandbox has no writable folder; what a game writes is part of its savestate. |
 | 0005 | NVRAM is a RAM file: a write replaces the stored copy, a read begins from it. The sandbox has no writable file, and a game's bootstrap (a built-in first NVRAM image) needs the same path. |
+| 0006 | OutRun's steering wheel is a paddle, as MAME names it, not an analog stick. Both OutRun and Turbo OutRun carry the same wheel. |
 
 ## Measured
 
@@ -207,12 +208,14 @@ machine, with the same run in both flavors:
 | Paperboy | analog handlebar (`P1 Mouse X`) | the axis changes the machine; native == sandbox |
 | Lethal Justice | light gun (`P1 Lightgun X/Y`, `P1 Button 1`) | free play, trigger to start, aim changes the machine; native == sandbox |
 
-**OutRun**, with its own sequence: coin, start, turn the wheel right, start,
-wait for the countdown, then drive. Its accelerator is `P1 Button 1` (the
-libretro port maps the pedal there), and the wheel turns the car: the picture
-changes when the wheel is turned while driving, and the sandbox gives the same
-change. The wheel turn on the song screen did not change the music in this
-`outrun.zip` (the World set), so the song-selection step is not proved.
+**OutRun**, with its own sequence: coin, turn the wheel right to select the
+song, start, wait for the countdown, then drive. MAME names this machine's
+steering wheel a **paddle** (patch 0006), so the test turns `P1 Mouse X`; the
+accelerator is `P1 Button 1`. The sequence reaches the song screen, the start
+line and then the road: the car drives and the wheel turns it, and the sandbox
+gives the same change. The wheel turn on the song screen did not change the
+song in this `outrun.zip` (the World set) — the screen stayed on "Passing
+Breeze" — so that step is not proved.
 
 Terminator 2 was used for the light-gun test first and replaced with Lethal
 Justice: the core asks Terminator 2's gun for its X/Y and trigger and receives
@@ -243,8 +246,8 @@ tests pass against the package.
 
 - Three of the 32 local sets are incomplete (above); no Neo Geo, ST-V or other
   BIOS-dependent set was tried.
-- OutRun's song-selection step did not change the music in this `outrun.zip`
-  (World set); the driving wheel and the accelerator are proved.
+- OutRun's song-selection step did not change the song in this `outrun.zip`
+  (World set); the driving wheel (a paddle) and the accelerator are proved.
 - Terminator 2 is not used: its picture is broken in MAME 2003-Plus, whose gun
   support is incomplete. Lethal Justice is the light-gun proof.
 - The peripherals were driven as axis values, not with a physical mouse, gun

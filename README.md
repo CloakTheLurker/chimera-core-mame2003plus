@@ -43,9 +43,10 @@ A trackball or a spinner is `P1 Mouse X/Y`, movement this frame in the game's
 own counts; a paddle or an analog wheel is `P1 Mouse X/Y` as well (bind a
 mouse or a stick to it); an analog stick is `P1 Left Stick X/Y`; a pedal is
 `P1 Button 1`; a light gun is `P1 Lightgun X/Y` and its trigger is
-`P1 Button 1`. Lethal Justice is the light-gun proof. Terminator 2's picture
-is broken in MAME 2003-Plus, whose gun support is incomplete upstream, so it
-is not the test.
+`P1 Button 1`. OutRun's steering wheel is a paddle, so it is `P1 Mouse X`;
+Lethal Justice is the light-gun proof. Terminator 2's picture is broken in
+MAME 2003-Plus, whose gun support is incomplete upstream, so it is not the
+test.
 
 ## Settings
 
