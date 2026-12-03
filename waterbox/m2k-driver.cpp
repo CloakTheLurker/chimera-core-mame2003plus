@@ -218,7 +218,10 @@ void Log(enum retro_log_level level, const char *fmt, ...)
 	char line[2048];
 	vsnprintf(line, sizeof line, fmt, ap);
 	va_end(ap);
-	if (level <= RETRO_LOG_WARN) fputs(line, stderr);
+	/* Every level the core logs goes to stderr, which the frontend's Log
+	 * Window copies: an ERROR is what a failed load needs most, and dropping
+	 * it hid the "NOT FOUND" lines that explain why a set will not load. */
+	if (level <= RETRO_LOG_ERROR) fputs(line, stderr);
 	if (level <= RETRO_LOG_ERROR && s_log.size() < 60000) s_log += line;
 }
 

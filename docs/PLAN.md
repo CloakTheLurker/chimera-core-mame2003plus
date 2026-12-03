@@ -152,9 +152,10 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `211d132` is 10,051,669
   bytes, SHA-1 `332831c6f1b6c3d5b5f218c194bb12fcbec22d2a`.
-- The test script: 31 passed, 0 failed, 0 skipped with the real
+- The test script: 32 passed, 0 failed, 0 skipped with the real
   `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
-  and skips the "read its controls" leg.
+  and skips the "read its controls" leg. One leg removes a required ROM from
+  Puckman and checks that the failure names it in the log.
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -245,10 +246,11 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 31 passed, 0 failed, 0 skipped. The main machine
+The test script on this run: 32 passed, 0 failed, 0 skipped. The main machine
 leg ran the real `tests/roms-local/puckman.zip`; a runner without that file
-uses the synthetic set instead and skips its input check. Chimera's 26 package
-contract tests pass against the package.
+uses the synthetic set instead and skips its input check. One leg removes a
+required ROM and checks that the log names it. Chimera's 26 package contract
+tests pass against the package.
 
 ## Not done
 

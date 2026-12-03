@@ -111,6 +111,10 @@ clock, opens no thread and writes no file, which is what makes that true.
   2003-Plus's copyright warning is in the Log Window rather than over the
   picture (patch 0007); the owner asked for that. The text is there at warning
   level.
+- **A set will not load and the Log Window says `NOT FOUND`**: those files are
+  missing from the zip, so the set is incomplete. The log names each one; a
+  complete MAME 2003-Plus set for the machine is required. (The driver logs
+  every level, errors included, so the reason is in the Log Window.)
 - **A game does not start**: its rom set must be named after the MAME machine
   (`puckman.zip`), and a clone's parent or a board's BIOS set goes in the
   firmware slot.

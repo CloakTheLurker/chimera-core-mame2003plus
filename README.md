@@ -15,7 +15,8 @@ frame is one turn of MAME 2003-Plus's own machine loop.
 
 - **The game's rom set** (`.zip`), named as MAME names the machine:
   `puckman.zip` is the machine `puckman`. The name is how the core knows which
-  game it is.
+  game it is. The set must be complete: if a file MAME needs is missing, the
+  machine will not load, and the Log Window names the missing file.
 - **The other sets it reads from** (optional): its board's BIOS set
   (`neogeo.zip`), its parent's set if it is a clone, and the sets of the
   devices its board has. Put them in the project's second file slot; each is

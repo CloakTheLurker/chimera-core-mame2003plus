@@ -168,6 +168,35 @@ PY
 		fi
 	done
 	[ "$ran" -gt 0 ] && ok "real games ran: $ran"
+	# an incomplete set fails to load, and the reason reaches the log: the Log
+	# Window is the only place a person sees which file is missing
+	if [ -f "$rooms/puckman.zip" ]; then
+		short="$work/short"
+		rm -rf "$short"
+		mkdir -p "$short"
+		cp "$rooms/puckman.zip" "$short/"
+		python3 - "$short/puckman.zip" <<'PY'
+import os, sys, zipfile
+p = sys.argv[1]
+keep = p + ".new"
+with zipfile.ZipFile(p) as src, zipfile.ZipFile(keep, "w") as dst:
+    for item in src.infolist():
+        if item.filename != "82s123.7f":
+            dst.writestr(item, src.read(item.filename))
+os.replace(keep, p)
+PY
+		python3 - "$short" <<'PY'
+import json, sys
+json.dump({"game": ["puckman.zip"]}, open(sys.argv[1] + "/slots", "w"))
+json.dump({}, open(sys.argv[1] + "/settings", "w"))
+PY
+		timeout 120 "$runwbx" "$wbx" "$short" --frames 1 --report 1 >/dev/null 2> "$work/short.err"
+		if grep -q "82s123.7f" "$work/short.err" && grep -q "NOT FOUND" "$work/short.err" && grep -q "Required files are missing" "$work/short.err"; then
+			ok "an incomplete set fails, and the log names the missing file"
+		else
+			bad "an incomplete set fails, and the log names the missing file" "$work/short.err"
+		fi
+	fi
 	# a dip switch is part of the machine: changing it changes the run, and
 	# the sandbox follows the same change
 	if [ -f "$rooms/pacman.zip" ]; then
