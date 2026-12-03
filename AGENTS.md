@@ -75,9 +75,12 @@ agree. A skipped test proves nothing: say so in the report.
 - **One thread, one clock.** The guest must not spawn a thread, sleep, read
   the host clock, or write a file. MAME 2003-Plus's recompilers and its
   threaded video are pinned off for the same reason.
-- **The startup screens stay.** MAME 2003-Plus's licence forbids removing its
-  startup information screens. Do not add `skip_disclaimer` or `skip_warnings`
-  overrides.
+- **The copyright warning goes to the log.** The owner moved MAME 2003-Plus's
+  copyright warning off the machine's picture and into the Log Window: the
+  driver enables `skip_disclaimer` and patch 0007 writes the same text at
+  warning level. This is a deliberate exception to the licence's wish that
+  the startup information screens stay; the text is still shown. Do not skip
+  the game problem warnings (`skip_warnings`).
 - **No ROM, BIOS or disc image is committed or uploaded.** The synthetic set
   in `tests/` is generated from a fixed pattern and is not a game.
 - **A test is seen to fail once.** Break the thing on purpose and watch the

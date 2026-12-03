@@ -58,9 +58,11 @@ frame.
 
 MAME 2003-Plus's other options are pinned by the core for a reproducible run:
 no frameskip, no recompiler, no threads, 48 kHz stereo, the X-Y device the
-game's controls call for, and no file written. The startup information
-screens are **not** skipped: MAME 2003-Plus's licence forbids removing them,
-so a run begins with the emulator's own copyright screen for a few seconds.
+game's controls call for, and no file written. MAME 2003-Plus's copyright
+warning is shown in the **Log Window**, not over the picture: the owner asked
+for that, and the same text is written at warning level (patch 0007). Game
+problem warnings still appear over the picture. The machine's own title and
+attract screens play as usual.
 
 ## Memory
 

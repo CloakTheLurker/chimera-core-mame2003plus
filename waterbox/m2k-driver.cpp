@@ -262,9 +262,11 @@ void SetOverrides()
 {
 	s_overrides.push_back(std::make_pair("mame2003-plus_frameskip", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_sample_rate", "48000"));
-	/* MAME 2003-Plus's licence forbids removing the startup information
-	 * screens, so its own defaults show them and this core does not override
-	 * that. They are part of the machine's picture for their first seconds. */
+	/* The owner moved the startup copyright warning to the Log Window: the
+	 * screen message is skipped, and patch 0007 logs the same text at warning
+	 * level. MAME 2003-Plus's licence asks that the startup information
+	 * screens not be removed; this is the owner's decision. */
+	s_overrides.push_back(std::make_pair("mame2003-plus_skip_disclaimer", "enabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_display_setup", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_autosave_hiscore", "disabled"));
 	s_overrides.push_back(std::make_pair("mame2003-plus_core_sys_subfolder", "disabled"));

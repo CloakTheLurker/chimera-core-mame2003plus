@@ -34,7 +34,8 @@ core for both Chimera upstream and Chimera CSX 1.6.0.
    may not call itself MAME. The package is therefore declared
    non-commercial. Two clauses shape the code: the startup information
    screens may not be removed, and ROM verification may not be changed. This
-   core keeps the screens and does not touch verification.
+   core keeps the text (the copyright warning is in the Log Window by the
+   owner's decision, patch 0007) and does not touch verification.
 3. **One thread on one clock?** Yes. The libretro core runs its machine in one
    turn per frame and has no frontend thread. It is built with
    `HAVE_THREADS=0`; the threaded ST-V video bands and the MIPS/ADSP/SH
@@ -91,8 +92,12 @@ for a trackball, dial or paddle, and neither otherwise.
 MAME 2003-Plus's core options are read through the frontend's settings map.
 The driver pins what a reproducible run needs: no frameskip, 48 kHz stereo,
 no recompiler, no thread, no remapping UI, no hiscore autosave, no file
-subfolders, and the X-Y device the game calls for. The startup copyright and
-warning screens stay, as the licence requires.
+subfolders, and the X-Y device the game calls for. The owner moved the startup
+copyright warning to the Log Window: the driver enables `skip_disclaimer` and
+patch 0007 writes the same text at warning level. This is a deliberate
+exception to MAME 2003-Plus's wish that its startup information screens stay;
+the text is still shown. The game problem warnings (`skip_warnings`) are not
+skipped.
 
 MAME 2003-Plus does not expose a game's dip switches through the libretro
 interface, so this core has no per-game switches. A game runs at MAME's

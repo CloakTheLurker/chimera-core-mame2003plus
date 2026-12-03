@@ -107,8 +107,10 @@ clock, opens no thread and writes no file, which is what makes that true.
 - **A missing libretro-common symbol at link time**: the archive was built
   without `CHIMERA_CORE=1`; patch 0003 is what asks the Makefile for those
   files.
-- **The first frame shows a copyright screen**: that is MAME 2003-Plus, kept
-  because its licence requires it.
+- **The first frames are black, then the game's title screen**: MAME
+  2003-Plus's copyright warning is in the Log Window rather than over the
+  picture (patch 0007); the owner asked for that. The text is there at warning
+  level.
 - **A game does not start**: its rom set must be named after the MAME machine
   (`puckman.zip`), and a clone's parent or a board's BIOS set goes in the
   firmware slot.

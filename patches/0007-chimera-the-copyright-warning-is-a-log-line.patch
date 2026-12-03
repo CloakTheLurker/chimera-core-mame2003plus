@@ -1,0 +1,21 @@
+From: Chimera <chimera@example.invalid>
+Subject: the copyright warning is a log line when the screen is skipped
+
+The owner asked that the startup copyright warning be shown in the Log Window
+rather than over the machine's picture. With the core option on, the screen
+message is not drawn and this writes the same text at warning level, where the
+frontend's log shows it. MAME 2003-Plus's licence asks that the startup
+information screens not be removed; this is the owner's decision.
+--- a/src/usrintrf.c
++++ b/src/usrintrf.c
+@@ -2569,6 +2569,10 @@
+   buffer[0]='\0';
+   if(!options.skip_disclaimer)
+     snprintf(buffer, MAX_MESSAGE_LENGTH, "%s", ui_getstring(UI_copyright));
++#ifdef CHIMERA_CORE
++  else
++    log_cb(RETRO_LOG_WARN, LOGPRE "%s\n", ui_getstring(UI_copyright));
++#endif
+ 
+ 	if (Machine->gamedrv->flags &
+ 			(GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_WRONG_COLORS | GAME_IMPERFECT_COLORS |
