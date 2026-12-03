@@ -90,9 +90,17 @@ if [ -n "$game" ]; then
 	base="$(basename "$game")"
 	real_game=1
 else
-	python3 "$root/tests/make-synthetic-rom.py" "$content" >/dev/null
+	# the real Puckman set is the test's machine; a checkout without content
+	# (a public runner) gets the synthetic set, which proves the two builds
+	# agree and nothing about the game
+	if [ -f "$root/tests/roms-local/puckman.zip" ]; then
+		cp "$root/tests/roms-local/puckman.zip" "$content/"
+		real_game=1
+	else
+		python3 "$root/tests/make-synthetic-rom.py" "$content" >/dev/null
+		real_game=0
+	fi
 	base="puckman.zip"
-	real_game=0
 fi
 if [ -n "${M2K_TEST_FIRMWARE:-}" ] && [ -d "$M2K_TEST_FIRMWARE" ]; then
 	cp "$M2K_TEST_FIRMWARE"/*.zip "$content/" 2>/dev/null || true

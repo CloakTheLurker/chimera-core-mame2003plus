@@ -63,11 +63,13 @@ waterbox/run-gate.sh
 ```
 
 Names a real game with `M2K_TEST_GAME` and its other sets with
-`M2K_TEST_FIRMWARE`. Without them the script uses
-`tests/make-synthetic-rom.py`, whose Pac-Man set has the file names and sizes
-MAME expects and contents that are not the real ROMs: MAME loads it with
-checksum warnings and runs garbage. That proves the native reference and the
-sandbox are the same machine; it does not prove Pac-Man plays.
+`M2K_TEST_FIRMWARE`. The main machine leg uses
+`tests/roms-local/puckman.zip` when it is there. Without it (a public runner)
+the script uses `tests/make-synthetic-rom.py`, whose Pac-Man set has the file
+names and sizes MAME expects and contents that are not the real ROMs: MAME
+loads it with checksum warnings and runs garbage. That proves the native
+reference and the sandbox are the same machine; it does not prove Pac-Man
+plays.
 
 With rom sets in `tests/roms-local/` the script also runs ten of them in both
 flavors: pacman, puckman, cclimber, centiped, commando, outrun, nemesis, 1941,

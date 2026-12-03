@@ -86,8 +86,8 @@ The guest is one `core.wbx` at guest ABI 1, the ABI both frontends run. It was
 run through Chimera CSX 1.6.0's own sandbox host as well as miniBox's current
 one, with the same frame digests; the newer host is the more forgiving of the
 two, so the older one is the test that matters. The same package also ran
-through Chimera upstream's `nightly-2026-11-23` engine, from a project of the
-synthetic set.
+through Chimera upstream's `nightly-2026-11-23` engine, from a project of
+Puckman.
 
 ## Building and testing
 
@@ -100,9 +100,10 @@ waterbox/run-gate.sh
 
 The test script builds both flavors and compares the native reference with
 the sandbox frame by frame, then saves and loads the machine around every
-frame and carries one state into a new sandbox. Without a real rom set it uses
-a synthetic Pac-Man set, which proves the two builds agree and does not claim
-the game plays.
+frame and carries one state into a new sandbox. The main leg runs the real
+`tests/roms-local/puckman.zip` when it is there; a checkout without content (a
+public runner) uses a synthetic Pac-Man set, which proves the two builds agree
+and does not claim the game plays.
 
 ## Licence
 

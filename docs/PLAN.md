@@ -47,12 +47,13 @@ core for both Chimera upstream and Chimera CSX 1.6.0.
 6. **What does the user bring?** The game's rom set, named after the MAME
    machine, and the other sets it reads from: a BIOS set, a clone's parent,
    or a board's device sets. Nothing is committed.
-7. **What can a public runner test?** The synthetic Pac-Man set in `tests/`
-   has the file names and sizes MAME expects and contents that are not the
-   real ROMs. MAME loads it with checksum warnings (not errors) and runs
-   garbage. That proves the native reference and the sandbox are the same
-   machine, frame for frame, and that savestates round-trip. It does not
-   prove a game plays.
+7. **What can a public runner test?** The local gate runs the real
+   `tests/roms-local/puckman.zip`. A public runner has no copyrighted ROM, so
+   it gets the synthetic Pac-Man set in `tests/`, whose file names and sizes
+   are MAME's and whose contents are not the real ROMs. MAME loads it with
+   checksum warnings (not errors) and runs garbage: that proves the native
+   reference and the sandbox are the same machine, frame for frame, and that
+   savestates round-trip, and it does not prove a game plays.
 8. **Size.** Measured below.
 
 ## The design
@@ -146,8 +147,9 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
 - The package is one deterministic zip; the build of `60c0f36` is 10,051,952
   bytes, SHA-1 `dc103a35d7dbef991c32f6ed2ea497f657570479`.
-- The test script: 30 passed, 0 failed, 1 skipped (the synthetic set cannot
-  show a real game reading its controls).
+- The test script: 31 passed, 0 failed, 0 skipped with the real
+  `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
+  and skips the "read its controls" leg.
 
 ### 2026-12-02: real games, their switches, and a disc
 
@@ -238,9 +240,10 @@ Everything but the CHD game is far above 60 frames a second; BioFreak is not,
 even natively, and would need the recompiler this core deliberately does not
 build.
 
-The test script on this run: 30 passed, 0 failed, 1 skipped (the synthetic set
-cannot show a real game reading its controls). Chimera's 26 package contract
-tests pass against the package.
+The test script on this run: 31 passed, 0 failed, 0 skipped. The main machine
+leg ran the real `tests/roms-local/puckman.zip`; a runner without that file
+uses the synthetic set instead and skips its input check. Chimera's 26 package
+contract tests pass against the package.
 
 ## Not done
 

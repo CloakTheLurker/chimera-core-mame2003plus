@@ -58,8 +58,9 @@ builds the package and checks its declarations.
 
 A real game is named with `M2K_TEST_GAME` (a file, or a name in
 `tests/roms-local`) and its other sets with `M2K_TEST_FIRMWARE` (a folder).
-Without one, the synthetic set runs garbage but proves the two builds agree.
-A skipped test proves nothing: say so in the report.
+The main leg uses `tests/roms-local/puckman.zip` when it is there; without it
+(a public runner) the synthetic set runs garbage but proves the two builds
+agree. A skipped test proves nothing: say so in the report.
 
 ## Rules
 
