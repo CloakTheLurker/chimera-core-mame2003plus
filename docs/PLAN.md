@@ -152,8 +152,8 @@ On this machine (8 cores, 13 GiB, gcc 14, miniBox at its own path):
   project and ran 60 frames through the same package.
 - Chimera's package contract tests against the package: 26 passed, 0 failed
   (`InstalledCorePackagesTests` 17 and `MnemonicUniquenessTests` 9).
-- The package is one deterministic zip; the build of `322e60b` is 10,053,155
-  bytes, SHA-1 `4749cfd76a0f223f13fed7bfac8155f460d1e02b`.
+- The package is one deterministic zip; the build of `df89c8f` is 10,053,043
+  bytes, SHA-1 `72c22ff122bad0b6e249fe22d39792d9d3d20250`.
 - The test script: 38 passed, 0 failed, 0 skipped with the real
   `tests/roms-local/puckman.zip`; a runner without it gets the synthetic set
   and skips the "read its controls" leg. The local list has 15 games. One leg
