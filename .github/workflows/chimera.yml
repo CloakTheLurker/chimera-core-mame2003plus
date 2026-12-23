@@ -37,6 +37,9 @@ jobs:
           export MINIBOX_DIR="$HOME/minibox"
           ./waterbox/run-gate.sh
       - name: package
+        env:
+          # the commit is the version the published package is stamped with
+          CORE_VERSION: ${{ github.sha }}
         run: |
           export MINIBOX_DIR="$HOME/minibox"
           ./waterbox/build-package.sh -m "$MINIBOX_DIR" -o "$PWD/dist"

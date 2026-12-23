@@ -82,9 +82,10 @@ image, so they are part of a savestate and the CHD is never changed.
 
 ## Using it in Chimera
 
-Put `mame2003plus.chimeraCore` in the `Cores` folder beside Chimera. Chimera
-ships no cores and downloads nothing. The same package is built for Chimera
-upstream and for Chimera CSX 1.6.0.
+Each GitHub release carries the built package,
+`mame2003plus-<version>-x86_64.chimeraCore`. Put it in the `Cores` folder
+beside Chimera. Chimera ships no cores and downloads nothing. The package is
+built for Chimera upstream and for Chimera CSX 1.6.0.
 
 The guest is one `core.wbx` at guest ABI 1, the ABI both frontends run. It was
 run through Chimera CSX 1.6.0's own sandbox host as well as miniBox's current
